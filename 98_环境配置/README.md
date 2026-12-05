@@ -2,7 +2,7 @@
 
 > **给协作者的第一站。** 本文件夹相当于 Python 项目的 `requirements.txt` + `Makefile`：记录依赖哪些插件、版本多少、谁被改过、改了什么、别人 clone 后怎么一步到位。
 >
-> 本仓库用 Obsidian 阅读和撰写，依赖 5 个社区插件，其中 **Folders to Graph 用了我们自己的补丁**（`1.2.0+layered.16`，与团队已调试完成的 `1.2.0+layered.16` 版本一致）。这个补丁**已经随仓库提交**，你 clone 下来就能用，不需要自己打补丁。
+> 本仓库用 Obsidian 阅读和撰写，依赖 5 个社区插件，其中 **Folders to Graph 用了我们自己的补丁**（`1.2.0+layered.20`：放射固定布局 + 透明文件夹 + 路径隐藏 + 错角防共线 + 长标签疏距）。这个补丁**已经随仓库提交**，你 clone 下来就能用，不需要自己打补丁。
 
 ---
 
@@ -18,7 +18,7 @@
 3. 用 Obsidian「打开本地仓库文件夹」选中仓库根目录。
 4. 首次打开会提示"此仓库包含社区插件" → 点 **「信任仓库作者并启用插件」**。
 
-完成后 `Ctrl + G` 打开全局图谱，应看到：红色中心「概率机器学习」→ 蓝色大节点（各学科）→ 绿色中节点（主题）的放射状布局，悬停笔记能临时显示关联笔记。图谱只显示 `.md` 知识点，ipynb / 图片 / 讲义不出现（见 [知识库组织规范](知识库组织规范.md)）。**如果图谱是乱的或节点不固定，说明插件没加载成功，按下面第三节排查。**
+完成后 `Ctrl + G` 打开全局图谱，应看到：红色中心「概率机器学习」→ 蓝色大节点 → 绿色中节点（如 `Linear_Algebra`）→ **课程夹** → 知识点 md。`notebooks` 包装夹、README、`*目录.md`、`*串联.md`、ipynb / 图片 / 讲义默认不出现（见 [知识库组织规范](知识库组织规范.md)、[图谱验收说明](图谱验收说明.md)）。**如果图谱是乱的或节点不固定，说明插件没加载成功，按下面第三节排查。**
 
 > ⚠️ **不要点插件的「检查更新 / 更新插件」**。Folders to Graph 一旦被官方新版覆盖，补丁效果会消失。更新方法见第五节。
 
@@ -118,7 +118,7 @@ Obsidian 的「检查更新」会**直接覆盖** `main.js`，补丁会丢失。
 | --- | --- | --- | --- | --- |
 | Dataview | 0.5.68（发布页标注 0.5.70） | `blacksmithgu/obsidian-dataview` | 按笔记属性自动生成表格与清单 | 否 |
 | Breadcrumbs | 4.23.0 | `michaelpporter/breadcrumbs` | 根据 `up` 字段显示层级路径 | 否 |
-| Folders to Graph | 1.2.0 | `ratibus11/folders2graph` | 图谱中显示文件夹层级、节点可折叠 | **是**，补丁 `1.2.0+layered.16` |
+| Folders to Graph | 1.2.0 | `ratibus11/folders2graph` | 图谱中显示文件夹层级、节点可折叠 | **是**，补丁 `1.2.0+layered.20` |
 | Hover Editor | 0.11.31 | `nothingislost/obsidian-hover-editor` | 悬停链接弹出可编辑预览窗 | 否 |
 | In-File Navigation History | 1.2.0 | `beaurancourt/obsidian-in-file-nav-history` | `Alt + [` / `Alt + ]` 精确后退 / 前进 | 否 |
 
@@ -134,13 +134,17 @@ Obsidian 的「检查更新」会**直接覆盖** `main.js`，补丁会丢失。
 
 | 能力 | 说明 |
 | --- | --- |
-| 按层级取色 | 中心红、大节点蓝、中节点绿、小节点橙 |
+| 按层级取色 | 中心红、大节点蓝、中节点绿、小节点橙（深度跳过透明文件夹） |
 | 根节点命名 | 中心显示「概率机器学习」而不是 `/` |
 | 放射状布局 | 大节点等分圆周，中节点与笔记分带排外圈，相邻圈错位 |
 | 固定地址 | 每个节点位置按全部笔记算一次并固定；展开、收起、悬停都不动已有节点 |
 | 悬停显示关联 | 鼠标停在笔记上约 0.12 秒，临时显示与它双向关联的被折叠笔记，移开即恢复；不改缩放 |
+| 透明文件夹（`.17`） | `transparentFolders`：如藏 `…/Linear_Algebra/notebooks`，子课程夹挂到 `Linear_Algebra` |
+| 路径模式隐藏（`.17`） | `hidePathPatterns`：如 `**/README.md`、`**/*目录.md`、`**/*串联.md` 默认不进图 |
+| 根级笔记错角（`.19`） | 孤立/根级笔记外圈相对大节点错开半格，避免与唯一蓝节点共线 |
+| 长标签疏距（`.20`） | `radialLabelWidth` + 更大 arc/ring，减轻 MIT 课名与邻主题重叠 |
 
-配置都在 `.obsidian/plugins/folders2graph/data.json`，跟随仓库分发，无需每人重设。
+配置都在 `.obsidian/plugins/folders2graph/data.json`，跟随仓库分发，无需每人重设。实机对照清单见 [图谱验收说明](图谱验收说明.md)。
 
 ---
 
@@ -151,18 +155,19 @@ Obsidian 的「检查更新」会**直接覆盖** `main.js`，补丁会丢失。
 | `README.md`（本页） | 协作者使用说明 |
 | `plugins.lock.json` | 机器可读的插件清单 + 全部文件 SHA-256 |
 | `plugins-custom/folders2graph/` | 补丁的**分发副本**：官方原版、补丁源码、`apply.py`、测试脚本、修改说明 |
-| （仓库根）`tool/folders2graph-补丁/` | 补丁的**开发主副本**：日常改代码在这里改，改完同步到上面的分发副本。修改历史见其中 README |
+| （仓库根）`tool/Obsidian全局图谱插件工具/` | 补丁的**开发主副本**：日常改代码在这里改，改完同步到上面的分发副本。修改历史见其中 README |
+| `check_secrets.py` | **上传前必跑**：检查 token / 密码 / 密钥文件 / 本机路径 / 代理地址 |
+| `知识库组织规范.md` | 讲解框架（md+ipynb / 预留纯 md）、关联方式、图谱显隐口径 |
+| `图谱验收说明.md` | `Ctrl+G` 实机对照清单与插件校验命令 |
 
 ### 补丁插件的两个副本（重要）
 
 | 位置 | 角色 | 谁该动它 |
 | --- | --- | --- |
-| `tool/folders2graph-补丁/` | 开发主副本 | 维护者改补丁代码时在这里改 |
+| `tool/Obsidian全局图谱插件工具/` | 开发主副本 | 维护者改补丁代码时在这里改 |
 | `98_环境配置/plugins-custom/folders2graph/` | 分发副本 | 改完后把主副本同步过来，协作者按这里说明使用 |
 
 两处的 `apply.py` 都会**自动向上查找含 `.obsidian` 的目录**作为仓库根，所以在任一处执行 `python apply.py --check` 都能正确校验实际插件文件。修改补丁的正确顺序：改 `tool/` → 跑测试 → 同步到 `98_环境配置/` → 更新 `plugins.lock.json` 的摘要 → 重新 `apply.py`。
-| `check_secrets.py` | **上传前必跑**：检查 token / 密码 / 密钥文件 / 本机路径 / 代理地址 |
-| `知识库组织规范.md` | md 知识点 / ipynb / 静态资源怎么放、怎么互相关联、图谱为何只显示 md |
 
 ### 上传 GitHub 前的安全检查（强制）
 
@@ -241,19 +246,21 @@ cd Probabilistic_Machine_Learning
 
 ### 9.5 `Linear_Algebra` 已作为 submodule 接入（已确定方案）
 
-`1_Theoretical_Basics/Linear_Algebra/` 是一个**独立仓库**，远端 `https://github.com/XXZY0626/Linear_Algebra.git`，与本仓库构成"主项目串联 + 单知识点项目独立查阅"的关系：
+`1_Theoretical_Basics/Linear_Algebra/` 是一个**独立仓库**，远端 `https://github.com/XXZY0626/Linear_Algebra.git`，与本仓库构成「主项目跨块串联 + 块项目内部详解」的关系：
 
-- **主项目** `Probabilistic_Machine_Learning`：负责知识点之间的串联、全局图谱、阅读配置。
-- **子项目** `Linear_Algebra`：线性代数这一块的详细内容（notebook、代码、资源），独立维护、方便单独查阅。
+- **主项目** `Probabilistic_Machine_Learning`：理解深度学习发展路径；关注**不同块知识点之间的关联**；**全局图谱宜疏**（卷→主题→课夹骨架），阅读配置在本仓库 `.obsidian/`。
+- **块项目** `Linear_Algebra`（组织独立仓）：线性代数**块内** notebook / md / 代码 / 资源；课内关联可以更密；可自管块内图谱补丁（与主项目补丁分治）。
 
 两者**统一更新**：在 `Linear_Algebra` 仓库里提交内容后，回到本仓库更新 submodule 指针即可。
 
-**内容相同的两个位置**：同一份 `Linear_Algebra` 内容在本仓库是 submodule，维护者本机另有一份独立副本（本地备份，单独查阅线性代数内部知识）。两处来自同一上游仓库，**笔记内容一致，但阅读配置和图谱用途不同**：
+**内容相同的两个位置**：同一份 `Linear_Algebra` 内容在本仓库是 submodule，维护者本机另有一份独立副本（工作区 `Knowledge_Point/Linear_Algebra`）。两处来自同一上游，**笔记内容一致，阅读配置与图谱用途不同**：
 
 | 位置 | 根节点 | 用途 |
 | --- | --- | --- |
-| 独立副本（本地） | 线性代数知识库 | 小项目，专注线性代数内部讲解，图谱只反映这一块 |
-| 本仓库 submodule | （属于概率机器学习大图） | 线性代数作为一个知识点，与概率、统计、优化、ML 模型串联 |
+| `Knowledge_Point/Linear_Algebra`（本地工作区副本） | 线性代数知识库 | 块内详解；图谱可更密；插件可块内自管（`1.2.0+block.1`） |
+| 本仓库 submodule | （属于概率机器学习大图） | 作为一块基础主题，与概率、统计、优化、ML 等**跨块串联** |
+
+维护者本地总览（多块容器、未来新块、插件分治、**不上传**）：工作区 `Knowledge_Point/说明.md`。
 
 **注意**：两处的本地 `.obsidian/` 配置都**不入库**，各管各的，不影响对方。
 
@@ -276,7 +283,7 @@ git add 1_Theoretical_Basics/Linear_Algebra
 git commit -m "chore: 更新 Linear_Algebra 子模块"
 ```
 
-**图谱注意**：`Linear_Algebra` 是绿色中节点；其 `notebooks/` 下两门课程的 `.md` 知识点会显示在图谱里，`.ipynb`、图片、讲义是附件不显示（见 [知识库组织规范](知识库组织规范.md)）。
+**图谱注意**：`Linear_Algebra` 是绿色中节点；`notebooks/` **不出现**为图谱节点，其下两门 MIT 课程夹与课内知识点 `.md` 直接挂在主题下显示；README / 目录 / 串联、`.ipynb`、图片、讲义不显示（见 [知识库组织规范](知识库组织规范.md)）。
 
 **进入子模块后看哪份说明**（三类内容已分开，不要混）：
 

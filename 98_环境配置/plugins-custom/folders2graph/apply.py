@@ -1,37 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-folders2graph 补丁脚本（补丁版本 1.2.0+layered.16）
+folders2graph 补丁脚本（补丁版本 1.2.0+layered.23）
 
 作用：从官方原版 main.js（1.2.0）生成带有下面几处改动的版本，
      写入 .obsidian/plugins/folders2graph/main.js。
 
-补丁的源码在同目录的 patch-methods.js（注入到插件的「节点补丁类」里，可读、可单独测试）；
+补丁源码：
+  - patch-methods.js           → 注入「节点补丁类」（布局 / 悬停 / 着色深度）
+  - patch-injector-methods.js  → 注入 GraphDataInjector（透明文件夹 / 路径隐藏）
 本文件负责核对原版、拼接、写入。
 
-改动一：文件夹节点按层级使用不同颜色
-        层级颜色从插件自己的 data.json 读取，字段如下（缺省时回退到 nodeColor）：
-            rootNodeColor      仓库根节点（中心点）
-            layerNodeColor     第一层文件夹（大节点）
-            subjectNodeColor   第二层文件夹（中节点）
-            smallNodeColor     第三层及更深的文件夹（小节点）
+改动一：文件夹节点按层级使用不同颜色（transparentFolders 路径段不计入深度）
 改动二：根节点的显示名称取 data.json 中的 rootNodeLabel。
 改动三：radialLayout=false 时，布局稳定后把指定层级（pinnedDepths）的文件夹节点固定在当前位置。
-改动四：放射状布局（data.json 里的 radialLayout，设为 true 启用）
-        「固定地址」：每个节点的位置按全量节点（含当前折叠的笔记）计算一次，
-        展开、收起、悬停都不会移动已经在界面上的节点。
-        大节点沿圆周等分；每个大节点一个扇区，扇区半角按后代数量的平方根分配、相邻扇区不串区；
-        扇区内按深度分带（中节点先排，笔记从中节点的下一圈开始）；
-        每圈容量由弧长决定（radialArcGap），相邻两圈自动错位（radialRingGap），标签不会左右叠在一起。
-        相关设置（都可以不写，括号内为默认值）：
-            radialLevels   [0, 420, 240, 140, 100]  各层相对父节点的距离（用到前两个：420、240）
-            radialArcGap   (160)   同一圈上相邻两个节点的最小弧长
-            radialRingGap  (96)    相邻两圈的径向间距
-        不在文件夹层级里的节点（孤立笔记）放到最外圈。
-改动五：悬停知识点时临时显示所有关联笔记（hoverReveal）
-        鼠标在笔记节点上停留超过 hoverRevealDelay（默认 120 毫秒）后，
-        找出所有指向它、以及它指向的、当前被折叠的笔记，临时放行并让原生图谱高亮；
-        鼠标移开后恢复。快速扫过节点不会触发；悬停期间节点位置和缩放都不变。
+改动四：放射状布局（固定地址、扇区、分带、错位）
+改动五：悬停知识点时临时显示关联笔记（hoverReveal）
+改动六（.17）：transparentFolders —— 列出的文件夹不建图谱节点，子挂到最近非透明祖先
+改动七（.17）：hidePathPatterns —— glob 匹配的笔记路径默认不进图谱（非折叠）
+改动八（.18）：hidePathPatterns 匹配时兼容节点 id 带/不带 .md
+改动九（.19）：孤立/根级笔记外圈起始角相对大节点错开半格，避免共线
+改动十（.20）：radialLabelWidth + 更大环余量，减轻长课名与邻主题标签重叠
+改动十一（.21）：深度≥3 文件夹子节点锁在父 Voronoi 子扇区，避免课夹侵占邻主题
+改动十二（.22）：课下知识点在父扇区够宽时同样 Voronoi 锁定；过窄（密图压测）回退整扇区
+改动十三（.23）：非对称留白 + 收紧半角；根级 rest 落在深度≤2 最大角空隙（导论避 Prob/Stat）
 
 用法（在任意目录下执行均可，路径按脚本自身位置推算）：
     python apply.py                 生成修改版并写入插件目录
@@ -47,6 +39,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 UPSTREAM = HERE / "upstream" / "main.js"
 METHODS = HERE / "patch-methods.js"
+INJECTOR_METHODS = HERE / "patch-injector-methods.js"
 def find_vault_root(start: Path) -> Path:
     """向上查找含 .obsidian 的目录作为仓库根（本脚本可放在任意层级的工具目录里）。"""
     for p in [start] + list(start.parents):
@@ -55,7 +48,7 @@ def find_vault_root(start: Path) -> Path:
     return start.parents[2]  # 兼容旧布局
 
 TARGET = find_vault_root(HERE) / ".obsidian" / "plugins" / "folders2graph" / "main.js"
-VERSION = "1.2.0+layered.16"
+VERSION = "1.2.0+layered.23"
 
 # 官方 1.2.0 发布包中 main.js 的 SHA-256（与 GitHub 发布页的 digest 一致）
 UPSTREAM_SHA256 = "0be1783429f30642c049161b28196be6b1ab9697f20fb00655bf18483aff8e61"
@@ -66,6 +59,9 @@ def build_replacements():
     methods = METHODS.read_text(encoding="utf-8")
     if methods.count("/*") != methods.count("*/"):
         sys.exit("ABORT: patch-methods.js has unbalanced block comments.")
+    inj = INJECTOR_METHODS.read_text(encoding="utf-8")
+    if inj.count("/*") != inj.count("*/"):
+        sys.exit("ABORT: patch-injector-methods.js has unbalanced block comments.")
     return [
         # 改动一（a）：取色时调用新增的 __f2gColor，按节点深度决定颜色
         (
@@ -76,6 +72,16 @@ def build_replacements():
         (
             "}patch(n){if(0!==n.nodes.length){",
             "}" + methods + "\npatch(n){if(0!==n.nodes.length){",
+        ),
+        # 改动六、七：注入器方法 + 在记下全量节点之前做透明夹 / 路径隐藏
+        (
+            "getGhostHeadingIds(){return this.ghostHeadingIds}install(c,p){",
+            "getGhostHeadingIds(){return this.ghostHeadingIds}" + inj + "\ninstall(c,p){",
+        ),
+        (
+            "this.allNodeIds=new Set(Object.keys(d.nodes)),",
+            "this.__f2gApplyVaultFilters(d),"
+            "this.allNodeIds=new Set(Object.keys(d.nodes)),c.__f2gUniverse=this.allNodeIds,c.__f2gInjector=this,",
         ),
         # 改动二：根节点显示 rootNodeLabel
         (
@@ -93,11 +99,6 @@ def build_replacements():
         (
             "n=c.originalSetData(d);return p(c),n",
             "n=c.originalSetData(d);c.__f2gNeedLayout=!0;return p(c),n",
-        ),
-        # 改动四：注入器在删除隐藏节点之前记下「全量节点」，并把自己交给渲染器
-        (
-            "this.allNodeIds=new Set(Object.keys(d.nodes)),",
-            "this.allNodeIds=new Set(Object.keys(d.nodes)),c.__f2gUniverse=this.allNodeIds,c.__f2gInjector=this,",
         ),
         # 改动五：悬停时放行的节点不再被删除（hiddenNodes 本身不动，不与折叠操作互相覆盖）
         (

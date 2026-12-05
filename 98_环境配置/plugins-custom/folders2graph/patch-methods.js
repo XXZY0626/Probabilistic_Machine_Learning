@@ -1,5 +1,13 @@
 /*
- * folders2graph 补丁方法（补丁版本 1.2.0+layered.16）
+ * folders2graph 补丁方法（补丁版本 1.2.0+layered.23）
+ *
+ * 相对 .16：__f2gDepth 计算时跳过 transparentFolders 中的路径段，
+ * 使「藏夹显子」后课程夹 / 知识点的着色深度与视觉层级一致。
+ * 相对 .17：注入器侧 hidePathPatterns 兼容 .md 有无（见 patch-injector-methods.js）。
+ * 相对 .18：孤立/根级笔记外圈起始角相对大节点错开半格，避免与唯一大节点共线。
+ * 相对 .19：标签碰撞宽度可用 radialLabelWidth；环容量余量加大，减轻长课名与邻主题重叠。
+ * 相对 .20–.22：深度≥3 课夹/知识点 Voronoi 锁定。
+ * 相对 .22：.23 非对称留白（空邻主题多留角）+ 收紧半角；根级 rest 落在深度≤2 最大角空隙。
  *
  * 这个文件里的内容会被 apply.py 原样拼接进插件「节点补丁类」的类体，
  * 所以这里只能写类方法，不能有 class 外面的语句。
@@ -30,9 +38,22 @@
  *   悬停显示期间不改变缩放。
  */
 
-/* 层级：仓库根节点为 0，第一层文件夹为 1，依此类推 */
+/* 层级：仓库根节点为 0，第一层文件夹为 1；跳过 transparentFolders 路径段 */
 __f2gDepth(e) {
-  return "/" === e ? 0 : e.slice(1).split("/").length;
+  if ("/" === e) return 0;
+  const raw = Array.isArray(this.settings.transparentFolders) ? this.settings.transparentFolders : [];
+  const skip = new Set();
+  for (let i = 0; i < raw.length; i++) {
+    let p = String(raw[i] || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+    if (p) skip.add(p);
+  }
+  const parts = e.slice(1).split("/").filter(Boolean);
+  let depth = 0, acc = "";
+  for (let i = 0; i < parts.length; i++) {
+    acc = acc ? acc + "/" + parts[i] : parts[i];
+    if (!skip.has(acc)) depth++;
+  }
+  return depth;
 }
 
 /* 按层级取色：根 / 大 / 中 / 小节点分别取 data.json 里对应的颜色，缺省回退 nodeColor */
@@ -123,14 +144,15 @@ __f2gRadial(r) {
       }
     }
 
-    const CAPF = 1.1;         /* 每圈留 10% 余量，节点才有错位的空间 */
-    const LAT = ARC * 0.25;   /* 与里面两圈、同圈相邻扇区的节点至少错开这么多弧长，避免落在同一条射线上 */
+    const CAPF = 1.22;        /* 每圈留约 22% 余量，长标签时更早溢到外圈 */
+    const LW = num(S.radialLabelWidth, ARC * 1.75); /* 标签碰撞宽度（可大于 ARC，适配中文长课名） */
+    const LAT = Math.max(ARC, LW) * 0.28; /* 与里圈/邻扇区至少错开的弧长 */
     const TAU2 = Math.PI * 2;
 
     /* 某个候选角度的得分（1 最好）：
        ① 与周围节点的射线错开至少 LAT；② 标签不与周围节点相撞。
-       标签在节点正下方居中、宽度按 ARC 计：同一行（纵向差 < 32）要横向相差 ARC；
-       纵向差在 32~70 之间要横向相差 0.62×ARC（半个标签 + 节点圆）；纵向差 ≥ 70 不遮挡。 */
+       标签在节点正下方居中、宽度按 LW 计：同一行（纵向差 < 40）要横向相差 LW；
+       纵向差在 40~96 之间要横向相差 0.62×LW；纵向差 ≥ 96 不遮挡。 */
     const ringScore = (ga, x, y, R, near) => {
       let sc = 1;
       for (let b = 0; b < near.length; b++) {
@@ -142,8 +164,8 @@ __f2gRadial(r) {
         let v = Math.abs(d) * Math.min(R, q.r) / (Math.abs(R - q.r) > DR * 1.5 ? LAT * 0.5 : LAT);
         if (v < sc) sc = v;
         const dx = Math.abs(x - q.x), dy = Math.abs(y - q.y);
-        if (dy < 70) {
-          const need = dy < 32 ? ARC : ARC * 0.62;
+        if (dy < 96) {
+          const need = dy < 40 ? LW : LW * 0.62;
           v = dx >= need ? 1 : dx / need;
           if (v < sc) sc = v;
         }
@@ -197,30 +219,107 @@ __f2gRadial(r) {
       return out;
     };
 
-    /* 逐个扇区、逐圈落位 */
+    /* 逐个扇区、逐圈落位。
+       深度 2（中节点）：大节点整扇区。
+       深度 ≥ 3：文件夹一律锁父锥；笔记在父锥够宽时同样锁定。
+       锥按邻主题后代数非对称切分（空邻多留白），再收紧半角，避免摊到 Opt 边界。 */
     const rings = [];
+    const TIGHT = 0.6; /* 相对非对称半角再收紧，子树更贴父射线 */
+    const subWeight = (id) => {
+      let n = 0;
+      const st = [id], seen = new Set([id]);
+      while (st.length) {
+        const ch = kids(st.pop());
+        for (let i = 0; i < ch.length; i++) {
+          const c = ch[i];
+          if (seen.has(c)) continue;
+          seen.add(c);
+          n++;
+          st.push(c);
+        }
+      }
+      return 1 + n;
+    };
     groups.forEach((g, j) => {
       const A = -Math.PI / 2 + j * step, Hj = H[j];
       pos[g.id] = { x: Math.cos(A) * R1, y: Math.sin(A) * R1 };
-      const local = Object.create(null); /* 节点相对扇区中心线的角度，子节点排序用 */
+      const local = Object.create(null); /* 节点相对扇区中心线的角度 */
       local[g.id] = 0;
-      let k = 0;                          /* 当前扇区用到第几圈（所有深度带共用，带与带之间不共用一圈） */
-      Object.keys(g.byDepth).map(Number).sort((a, b) => a - b).forEach(dep => {
-        const list = g.byDepth[dep].slice().sort((p, q) => {
-          const a = local[hier.getParent(p)] || 0, b = local[hier.getParent(q)] || 0;
-          return a - b || (p < q ? -1 : p > q ? 1 : 0);
-        });
+      let k = 0;
+      const halfAround = (parentId) => {
+        const gp = hier.getParent(parentId) || g.id;
+        const sibs = kids(gp).filter(s => local[s] != null).sort((a, b) => local[a] - local[b]);
+        const tP = local[parentId];
+        if (tP == null) return Math.max(0.08, Hj * 0.35 * TIGHT);
+        if (!sibs.length) return Math.max(0.08, Hj * 0.5 * TIGHT);
+        const ix = sibs.indexOf(parentId);
+        const wSelf = subWeight(parentId);
+        const leftEdge = ix > 0 ? local[sibs[ix - 1]] : -Hj;
+        const rightEdge = ix >= 0 && ix < sibs.length - 1 ? local[sibs[ix + 1]] : Hj;
+        const gapL = tP - leftEdge, gapR = rightEdge - tP;
+        /* 邻主题越「空」，本侧自用半角越小 → 给未来扩张留角 */
+        const wL = ix > 0 ? subWeight(sibs[ix - 1]) : wSelf;
+        const wR = ix >= 0 && ix < sibs.length - 1 ? subWeight(sibs[ix + 1]) : wSelf;
+        const halfL = gapL * (wL / (wSelf + wL));
+        const halfR = gapR * (wR / (wSelf + wR));
+        const h = Math.min(halfL, halfR) * TIGHT;
+        return Math.max(0.05, h);
+      };
+      /* 课夹等深度≥3 文件夹：知识点一律锁父锥（窄则径向叠圈）。
+         深度 2 主题下的笔记：仅当锥够宽才锁，否则整扇区（密图压测）。 */
+      const canLockNotes = (parentId) => {
+        if (parentId.charAt(0) === "/" && this.__f2gDepth(parentId) >= 3 && local[parentId] != null) return true;
+        const Rref = Math.max(R0, 200);
+        return 2 * halfAround(parentId) * Rref >= ARC * 1.1;
+      };
+      const placeLocked = (ids) => {
+        if (!ids.length) return;
+        const byPar = Object.create(null);
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i], p = hier.getParent(id) || g.id;
+          (byPar[p] || (byPar[p] = [])).push(id);
+        }
+        const queues = Object.keys(byPar).sort((a, b) => (local[a] || 0) - (local[b] || 0) || (a < b ? -1 : 1))
+          .map(p => ({ p, ids: byPar[p], i: 0 }));
+        while (queues.some(q => q.i < q.ids.length)) {
+          const R = R0 + k * DR;
+          const ring = rings[k] || (rings[k] = []);
+          const near = ring.concat(rings[k - 1] || [], rings[k - 2] || []);
+          for (let qi = 0; qi < queues.length; qi++) {
+            const q = queues[qi];
+            if (q.i >= q.ids.length) continue;
+            const tP = local[q.p] != null ? local[q.p] : 0;
+            const Hsub = halfAround(q.p);
+            const cap = Math.max(1, Math.floor(2 * Hsub * R / (ARC * CAPF)));
+            const c = Math.min(cap, q.ids.length - q.i);
+            const parentNear = pos[q.p]
+              ? near.concat([{ ga: pos[q.p].ga, x: pos[q.p].x, y: pos[q.p].y, r: pos[q.p].r }])
+              : near;
+            const ts = placeRing(A + tP, Hsub, R, c, parentNear, false);
+            for (let m = 0; m < c; m++) {
+              const id = q.ids[q.i + m], t = tP + ts[m];
+              const p = { x: Math.cos(A + t) * R, y: Math.sin(A + t) * R, ga: A + t, t, r: R, g: j };
+              pos[id] = p;
+              local[id] = t;
+              ring.push(p);
+            }
+            q.i += c;
+          }
+          k++;
+        }
+      };
+      const placeSector = (ids) => {
+        if (!ids.length) return;
         let i = 0;
-        while (i < list.length) {
+        while (i < ids.length) {
           const R = R0 + k * DR;
           const cap = Math.max(1, Math.floor(2 * Hj * R / (ARC * CAPF)));
-          const c = Math.min(cap, list.length - i);
+          const c = Math.min(cap, ids.length - i);
           const ring = rings[k] || (rings[k] = []);
-          /* 周围已经放好的节点：同圈的其它扇区、里面两圈（全部扇区） */
           const near = ring.concat(rings[k - 1] || [], rings[k - 2] || []);
           const ts = placeRing(A, Hj, R, c, near, N === 1);
           for (let m = 0; m < c; m++) {
-            const id = list[i + m], t = ts[m];
+            const id = ids[i + m], t = ts[m];
             const p = { x: Math.cos(A + t) * R, y: Math.sin(A + t) * R, ga: A + t, t, r: R, g: j };
             pos[id] = p;
             local[id] = t;
@@ -229,10 +328,32 @@ __f2gRadial(r) {
           i += c;
           k++;
         }
+      };
+      Object.keys(g.byDepth).map(Number).sort((a, b) => a - b).forEach(dep => {
+        const list = g.byDepth[dep].slice().sort((p, q) => {
+          const a = local[hier.getParent(p)] || 0, b = local[hier.getParent(q)] || 0;
+          return a - b || (p < q ? -1 : p > q ? 1 : 0);
+        });
+        if (dep <= 2) {
+          placeSector(list);
+          return;
+        }
+        const folders = list.filter(id => id.charAt(0) === "/");
+        const notes = list.filter(id => id.charAt(0) !== "/");
+        placeLocked(folders);
+        const lockedNotes = [], spillNotes = [];
+        for (let i = 0; i < notes.length; i++) {
+          const id = notes[i], p = hier.getParent(id) || g.id;
+          (canLockNotes(p) ? lockedNotes : spillNotes).push(id);
+        }
+        placeLocked(lockedNotes);
+        placeSector(spillNotes);
       });
     });
 
-    /* 不在层级里的节点（孤立笔记、仓库根目录下的笔记）：放到最外圈，按名称排序 */
+    /* 不在层级里的节点（孤立/根级笔记）：外圈落在「深度≤2 锚点」的最大角空隙中心，
+       避开主题未来外扩带（如导论不再夹在 Probability/Statistics 之间）。
+       仅 1 个大节点时最大空隙约在对面，仍保持与大节点错开。 */
     const rest = Object.keys(vis).filter(id => !pos[id]);
     if (rest.length) {
       let mx = 0;
@@ -241,8 +362,34 @@ __f2gRadial(r) {
         mx = Math.max(mx, Math.sqrt(p.x * p.x + p.y * p.y));
       }
       const R = Math.max(mx + 150, rest.length * ARC / TAU);
-      rest.sort().forEach((id, i) => {
-        const a = -Math.PI / 2 + i * TAU / rest.length;
+      const anchors = [];
+      for (const id in pos) {
+        if (!isDir(id) || id === "/") continue;
+        if (this.__f2gDepth(id) <= 2) anchors.push(Math.atan2(pos[id].y, pos[id].x));
+      }
+      anchors.sort((a, b) => a - b);
+      let mid = -Math.PI / 2 + (N >= 1 ? step / 2 : 0), gap = TAU;
+      if (anchors.length === 1) {
+        mid = anchors[0] + Math.PI;
+        if (mid > Math.PI) mid -= TAU;
+        gap = TAU;
+      } else if (anchors.length > 1) {
+        gap = 0;
+        for (let i = 0; i < anchors.length; i++) {
+          const a0 = anchors[i], a1 = anchors[(i + 1) % anchors.length];
+          let g = a1 - a0;
+          if (g <= 0) g += TAU;
+          if (g > gap) {
+            gap = g;
+            mid = a0 + g / 2;
+            if (mid > Math.PI) mid -= TAU;
+          }
+        }
+      }
+      rest.sort();
+      const spread = rest.length <= 1 ? 0 : Math.min(gap * 0.4, (rest.length - 1) * (ARC / Math.max(R, 1)));
+      rest.forEach((id, i) => {
+        const a = rest.length === 1 ? mid : mid - spread / 2 + i * spread / (rest.length - 1);
         pos[id] = { x: Math.cos(a) * R, y: Math.sin(a) * R };
       });
     }

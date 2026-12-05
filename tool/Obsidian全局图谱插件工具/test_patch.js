@@ -1,11 +1,12 @@
 /*
- * folders2graph 补丁测试（补丁版本 1.2.0+layered.16）
+ * folders2graph 补丁测试（补丁版本 1.2.0+layered.23）
  *
  * 用法：
  *   python apply.py --out <临时 main.js>
  *   node test_patch.js <临时 main.js> [导出 json 路径]
  *
  * 环境变量 VAULT 可指定仓库路径（默认 F:/Product/test）。
+ * layered.17 起另含合成 vault 用例：transparentFolders / hidePathPatterns。
  *
  * 测试分两层：
  *   1. 集成层：把「生成后的 main.js」整包跑起来（假的 obsidian 模块 + 假的 vault + 假的渲染器），
@@ -542,6 +543,349 @@ console.log("\n== 六、radialLayout=false 时的固定逻辑（回归）==");
   const before = r.posted.length;
   e2.patcher.__f2gPin(node);
   check("已固定的节点不重复通知", r.posted.length === before);
+}
+
+console.log("\n== 七、transparentFolders + hidePathPatterns（合成 PML 结构）==");
+{
+  const syn = {
+    files: [
+      "CONTRIBUTING.md",
+      "TASK_STATE.md",
+      "概率机器学习导论.md",
+      "1_Theoretical_Basics/Linear_Algebra/README.md",
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/README.md",
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/线性代数目录.md",
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC/01_vectors.md",
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC/课程内容串联.md",
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065/00_overview.md",
+    ],
+    dirs: [
+      "/",
+      "/1_Theoretical_Basics",
+      "/1_Theoretical_Basics/Linear_Algebra",
+      "/1_Theoretical_Basics/Linear_Algebra/notebooks",
+      "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC",
+      "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065",
+    ],
+    links: {
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/线性代数目录.md": {
+        "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC/01_vectors.md": 1,
+      },
+      "CONTRIBUTING.md": {
+        "概率机器学习导论.md": 1,
+        "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC/01_vectors.md": 1,
+      },
+    },
+  };
+  const base = {
+    showFolderNodes: true,
+    hideRootNode: false,
+    showHeadingNodes: false,
+    folderFilterMode: "exclude",
+    folderFilterList: [],
+    folderFilterHideFiles: true,
+    hiddenNodes: {},
+    weightNodesBySubtree: true,
+    radialLayout: true,
+    radialLevels: [0, 420, 240, 140, 100],
+    radialArcGap: 160,
+    radialRingGap: 96,
+    hoverReveal: false,
+    transparentFolders: ["1_Theoretical_Basics/Linear_Algebra/notebooks"],
+    hidePathPatterns: [
+      "**/README.md",
+      "**/*目录.md",
+      "**/*串联.md",
+      "**/CONTRIBUTING.md",
+      "**/TASK_STATE.md",
+    ],
+    rootNodeLabel: "概率机器学习",
+    rootNodeColor: "#d64545",
+    layerNodeColor: "#2f7cf6",
+    subjectNodeColor: "#1a9e5c",
+    smallNodeColor: "#f0a020",
+    nodeColor: "#2f7cf6",
+  };
+  const e3 = loadPlugin(syn, base);
+  Object.assign(e3.settings, base);
+  const env3 = {
+    vault: syn, baseSettings: base, settings: e3.settings, inj: e3.inj, hier: e3.hier,
+    patcher: e3.patcher, app: e3.app, sandbox: e3.sandbox, origHover: [], origUnhover: 0,
+  };
+  const r3 = render(env3, {}, null, { tick: true });
+  const ids = Object.keys(r3.renderer.nodeLookup);
+  const nb = "/1_Theoretical_Basics/Linear_Algebra/notebooks";
+  const la = "/1_Theoretical_Basics/Linear_Algebra";
+  const c06 = "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC";
+  const c65 = "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065";
+  const kp = "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC/01_vectors.md";
+  const ov = "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065/00_overview.md";
+  check("透明：notebooks 夹节点不存在", !r3.renderer.nodeLookup[nb] && ids.indexOf(nb) < 0);
+  check("透明：两门课夹仍在", !!r3.renderer.nodeLookup[c06] && !!r3.renderer.nodeLookup[c65]);
+  check("透明：知识点仍在", !!r3.renderer.nodeLookup[kp] && !!r3.renderer.nodeLookup[ov]);
+  check("透明：课夹的父是 Linear_Algebra", e3.hier.getParent(c06) === la && e3.hier.getParent(c65) === la);
+  check("透明：Linear_Algebra 的子含两门课", (e3.hier.getChildren(la) || []).indexOf(c06) >= 0 && (e3.hier.getChildren(la) || []).indexOf(c65) >= 0);
+  check("模式隐藏：README / 目录 / 串联 不在图",
+    !r3.renderer.nodeLookup["1_Theoretical_Basics/Linear_Algebra/README.md"]
+    && !r3.renderer.nodeLookup["1_Theoretical_Basics/Linear_Algebra/notebooks/README.md"]
+    && !r3.renderer.nodeLookup["1_Theoretical_Basics/Linear_Algebra/notebooks/线性代数目录.md"]
+    && !r3.renderer.nodeLookup["1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC/课程内容串联.md"]);
+  check("模式隐藏：CONTRIBUTING / TASK_STATE 不在图",
+    !r3.renderer.nodeLookup["CONTRIBUTING.md"] && !r3.renderer.nodeLookup["TASK_STATE.md"]
+    && !r3.renderer.nodeLookup["CONTRIBUTING"] && !r3.renderer.nodeLookup["TASK_STATE"]);
+  check("导论仍可显示（非协作元文件）", !!r3.renderer.nodeLookup["概率机器学习导论.md"]);
+  check("深度：跳过 notebooks 后课夹为第 3 层", e3.patcher.__f2gDepth(c06) === 3);
+  check("深度：Linear_Algebra 仍为第 2 层", e3.patcher.__f2gDepth(la) === 2);
+  const fullPos = {};
+  for (const id in r3.renderer.nodeLookup) {
+    const n = r3.renderer.nodeLookup[id];
+    fullPos[id] = { x: n.fx, y: n.fy };
+  }
+  const r3b = render(env3, { [kp]: true }, null, { tick: true });
+  let moved = 0;
+  for (const id in fullPos) {
+    if (!r3b.renderer.nodeLookup[id]) continue;
+    const n = r3b.renderer.nodeLookup[id];
+    if (!eq(n.fx, fullPos[id].x) || !eq(n.fy, fullPos[id].y)) moved++;
+  }
+  check("透明结构下折叠知识点时其余节点位置不动", moved === 0, "moved=" + moved);
+}
+
+console.log("\n== 八、稀疏图：单大大节点 + 根级导论不共线 ==");
+{
+  const syn = {
+    files: ["概率机器学习导论.md", "1_Theoretical_Basics/Linear_Algebra/note.md"],
+    dirs: ["/", "/1_Theoretical_Basics", "/1_Theoretical_Basics/Linear_Algebra"],
+    links: {},
+  };
+  const base = {
+    showFolderNodes: true,
+    hideRootNode: false,
+    showHeadingNodes: false,
+    folderFilterMode: "exclude",
+    folderFilterList: [],
+    folderFilterHideFiles: true,
+    hiddenNodes: {},
+    weightNodesBySubtree: true,
+    radialLayout: true,
+    radialLevels: [0, 420, 240, 140, 100],
+    radialArcGap: 160,
+    radialRingGap: 96,
+    hoverReveal: false,
+    transparentFolders: [],
+    hidePathPatterns: [],
+    rootNodeLabel: "概率机器学习",
+    rootNodeColor: "#d64545",
+    layerNodeColor: "#2f7cf6",
+    subjectNodeColor: "#1a9e5c",
+    smallNodeColor: "#f0a020",
+    nodeColor: "#2f7cf6",
+  };
+  const e4 = loadPlugin(syn, base);
+  Object.assign(e4.settings, base);
+  const env4 = {
+    vault: syn, baseSettings: base, settings: e4.settings, inj: e4.inj, hier: e4.hier,
+    patcher: e4.patcher, app: e4.app, sandbox: e4.sandbox, origHover: [], origUnhover: 0,
+  };
+  const r4 = render(env4, {}, null, { tick: true });
+  const basics = r4.renderer.nodeLookup["/1_Theoretical_Basics"];
+  const intro = r4.renderer.nodeLookup["概率机器学习导论.md"];
+  check("稀疏图：Basics 与导论都在", !!basics && !!intro);
+  if (basics && intro) {
+    const ang = (n) => Math.atan2(n.fy, n.fx);
+    let d = Math.abs(ang(basics) - ang(intro));
+    while (d > Math.PI) d = Math.abs(d - Math.PI * 2);
+    check("稀疏图：Basics 与导论方位角差 ≥ 60°（目标近 180°）", d >= Math.PI / 3, "deltaDeg=" + (d * 180 / Math.PI).toFixed(1));
+  }
+}
+
+console.log("\n== 九、课夹与课下知识点锁在 Linear_Algebra 子扇区（不侵占邻主题）==");
+{
+  const syn = {
+    files: [
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_A/a.md",
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_A/a2.md",
+      "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_B/b.md",
+      "1_Theoretical_Basics/Optimization_Theory/_骨架占位.md",
+      "1_Theoretical_Basics/Probability/_骨架占位.md",
+    ],
+    dirs: [
+      "/",
+      "/1_Theoretical_Basics",
+      "/1_Theoretical_Basics/Linear_Algebra",
+      "/1_Theoretical_Basics/Linear_Algebra/notebooks",
+      "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_A",
+      "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_B",
+      "/1_Theoretical_Basics/Optimization_Theory",
+      "/1_Theoretical_Basics/Probability",
+    ],
+    links: {},
+  };
+  const base = {
+    showFolderNodes: true,
+    hideRootNode: false,
+    showHeadingNodes: false,
+    folderFilterMode: "exclude",
+    folderFilterList: [],
+    folderFilterHideFiles: true,
+    hiddenNodes: {},
+    weightNodesBySubtree: true,
+    radialLayout: true,
+    radialLevels: [0, 500, 300, 180, 130],
+    radialArcGap: 220,
+    radialRingGap: 130,
+    radialLabelWidth: 320,
+    hoverReveal: false,
+    transparentFolders: ["1_Theoretical_Basics/Linear_Algebra/notebooks"],
+    hidePathPatterns: ["**/_骨架占位.md"],
+    rootNodeLabel: "概率机器学习",
+    rootNodeColor: "#d64545",
+    layerNodeColor: "#2f7cf6",
+    subjectNodeColor: "#1a9e5c",
+    smallNodeColor: "#f0a020",
+    nodeColor: "#2f7cf6",
+  };
+  const e5 = loadPlugin(syn, base);
+  Object.assign(e5.settings, base);
+  const env5 = {
+    vault: syn, baseSettings: base, settings: e5.settings, inj: e5.inj, hier: e5.hier,
+    patcher: e5.patcher, app: e5.app, sandbox: e5.sandbox, origHover: [], origUnhover: 0,
+  };
+  const r5 = render(env5, {}, null, { tick: true });
+  const la = r5.renderer.nodeLookup["/1_Theoretical_Basics/Linear_Algebra"];
+  const opt = r5.renderer.nodeLookup["/1_Theoretical_Basics/Optimization_Theory"];
+  const cA = r5.renderer.nodeLookup["/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_A"];
+  const cB = r5.renderer.nodeLookup["/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_B"];
+  const nA = r5.renderer.nodeLookup["1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_A/a.md"];
+  const nA2 = r5.renderer.nodeLookup["1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_A/a2.md"];
+  const nB = r5.renderer.nodeLookup["1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_B/b.md"];
+  check("子扇区：LA / Opt / 两门课都在", !!la && !!opt && !!cA && !!cB);
+  check("子扇区：课下知识点都在", !!nA && !!nA2 && !!nB);
+  if (la && opt && cA && cB) {
+    const ang = (n) => Math.atan2(n.fy, n.fx);
+    const ad = (a, b) => {
+      let d = Math.abs(a - b);
+      while (d > Math.PI) d = Math.abs(d - Math.PI * 2);
+      return d;
+    };
+    const laA = ang(la), optA = ang(opt), aA = ang(cA), aB = ang(cB);
+    check("子扇区：MIT_A 更靠近 LA 而非 Opt", ad(aA, laA) < ad(aA, optA),
+      "dLA=" + (ad(aA, laA) * 180 / Math.PI).toFixed(1) + " dOpt=" + (ad(aA, optA) * 180 / Math.PI).toFixed(1));
+    check("子扇区：MIT_B 更靠近 LA 而非 Opt", ad(aB, laA) < ad(aB, optA),
+      "dLA=" + (ad(aB, laA) * 180 / Math.PI).toFixed(1) + " dOpt=" + (ad(aB, optA) * 180 / Math.PI).toFixed(1));
+    if (nA && nA2 && nB) {
+      const kps = [nA, nA2, nB];
+      let okLA = true, okCourse = true, detail = [];
+      for (let i = 0; i < kps.length; i++) {
+        const ka = ang(kps[i]);
+        const dLA = ad(ka, laA), dOpt = ad(ka, optA);
+        if (!(dLA < dOpt)) okLA = false;
+        detail.push("kp" + i + " dLA=" + (dLA * 180 / Math.PI).toFixed(1) + " dOpt=" + (dOpt * 180 / Math.PI).toFixed(1));
+      }
+      check("子扇区：课下知识点更靠近 LA 而非 Opt", okLA, detail.join("; "));
+      const dA = ad(ang(nA), aA), dA2 = ad(ang(nA2), aA), dB = ad(ang(nB), aB);
+      const dAtoB = ad(ang(nA), aB), dA2toB = ad(ang(nA2), aB), dBtoA = ad(ang(nB), aA);
+      okCourse = dA < dAtoB && dA2 < dA2toB && dB < dBtoA;
+      check("子扇区：知识点更靠近所属课夹而非另一门课", okCourse,
+        "a→A=" + (dA * 180 / Math.PI).toFixed(1) + " a→B=" + (dAtoB * 180 / Math.PI).toFixed(1)
+        + " b→B=" + (dB * 180 / Math.PI).toFixed(1) + " b→A=" + (dBtoA * 180 / Math.PI).toFixed(1));
+    }
+  }
+}
+
+console.log("\n== 十、PML 实机同构角度诊断（课夹远离 Opt、导论远离 Prob/Stat）==");
+{
+  const subjects = [
+    "Decision_Theory", "Information_Theory", "Linear_Algebra",
+    "Optimization_Theory", "Probability", "Statistics",
+  ];
+  const files = [
+    "概率机器学习导论.md",
+    "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC/01_vectors.md",
+    "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065/00_overview.md",
+  ];
+  const dirs = [
+    "/",
+    "/1_Theoretical_Basics",
+    "/2_Linear_Model",
+    "/3_Deep_Neural_Network",
+    "/1_Theoretical_Basics/Linear_Algebra",
+    "/1_Theoretical_Basics/Linear_Algebra/notebooks",
+    "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC",
+    "/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065",
+  ];
+  for (let i = 0; i < subjects.length; i++) {
+    const s = subjects[i];
+    dirs.push("/1_Theoretical_Basics/" + s);
+    if (s !== "Linear_Algebra") files.push("1_Theoretical_Basics/" + s + "/_骨架占位.md");
+  }
+  files.push("2_Linear_Model/_骨架占位.md", "3_Deep_Neural_Network/_骨架占位.md");
+  const syn = { files, dirs, links: {} };
+  const base = {
+    showFolderNodes: true,
+    hideRootNode: false,
+    showHeadingNodes: false,
+    folderFilterMode: "exclude",
+    folderFilterList: [],
+    folderFilterHideFiles: true,
+    hiddenNodes: {},
+    weightNodesBySubtree: true,
+    radialLayout: true,
+    radialLevels: [0, 500, 300, 180, 130],
+    radialArcGap: 220,
+    radialRingGap: 130,
+    radialLabelWidth: 320,
+    hoverReveal: false,
+    transparentFolders: ["1_Theoretical_Basics/Linear_Algebra/notebooks"],
+    hidePathPatterns: ["**/_骨架占位.md"],
+    rootNodeLabel: "概率机器学习",
+    rootNodeColor: "#d64545",
+    layerNodeColor: "#2f7cf6",
+    subjectNodeColor: "#1a9e5c",
+    smallNodeColor: "#f0a020",
+    nodeColor: "#2f7cf6",
+  };
+  const e6 = loadPlugin(syn, base);
+  Object.assign(e6.settings, base);
+  const env6 = {
+    vault: syn, baseSettings: base, settings: e6.settings, inj: e6.inj, hier: e6.hier,
+    patcher: e6.patcher, app: e6.app, sandbox: e6.sandbox, origHover: [], origUnhover: 0,
+  };
+  const r6 = render(env6, {}, null, { tick: true });
+  const ang = (n) => Math.atan2(n.fy, n.fx);
+  const ad = (a, b) => {
+    let d = Math.abs(a - b);
+    while (d > Math.PI) d = Math.abs(d - Math.PI * 2);
+    return d;
+  };
+  const deg = (x) => (x * 180 / Math.PI).toFixed(1);
+  const la = r6.renderer.nodeLookup["/1_Theoretical_Basics/Linear_Algebra"];
+  const opt = r6.renderer.nodeLookup["/1_Theoretical_Basics/Optimization_Theory"];
+  const prob = r6.renderer.nodeLookup["/1_Theoretical_Basics/Probability"];
+  const stat = r6.renderer.nodeLookup["/1_Theoretical_Basics/Statistics"];
+  const c06 = r6.renderer.nodeLookup["/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.06SC"];
+  const c65 = r6.renderer.nodeLookup["/1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065"];
+  const intro = r6.renderer.nodeLookup["概率机器学习导论.md"];
+  check("PML：骨架主题 / 课夹 / 导论都在", !!la && !!opt && !!prob && !!stat && !!c06 && !!c65 && !!intro);
+  if (la && opt && c06 && c65) {
+    const laA = ang(la), optA = ang(opt);
+    const dLAOpt = ad(laA, optA);
+    const d06Opt = ad(ang(c06), optA), d65Opt = ad(ang(c65), optA);
+    const d06LA = ad(ang(c06), laA), d65LA = ad(ang(c65), laA);
+    /* 主题相邻时 |LA−Opt| 常 <35°，故用「贴 LA」+「不比 LA 更靠近 Opt」 */
+    check("PML：MIT_18.06SC 贴 LA 且不侵占 Opt 半隙",
+      d06LA < 12 * Math.PI / 180 && d06LA < d06Opt && d06Opt + 1e-6 >= dLAOpt * 0.85,
+      "dLA=" + deg(d06LA) + " dOpt=" + deg(d06Opt) + " LA−Opt=" + deg(dLAOpt));
+    check("PML：MIT_18.065 贴 LA 且不侵占 Opt 半隙",
+      d65LA < 12 * Math.PI / 180 && d65LA < d65Opt && d65Opt + 1e-6 >= dLAOpt * 0.85,
+      "dLA=" + deg(d65LA) + " dOpt=" + deg(d65Opt) + " LA−Opt=" + deg(dLAOpt));
+  }
+  if (intro && prob && stat) {
+    const iA = ang(intro), pA = ang(prob), sA = ang(stat);
+    const dP = ad(iA, pA), dS = ad(iA, sA);
+    check("PML：导论距 Probability ≥ 40°", dP >= 40 * Math.PI / 180, "dProb=" + deg(dP));
+    check("PML：导论距 Statistics ≥ 40°", dS >= 40 * Math.PI / 180, "dStat=" + deg(dS));
+  }
 }
 
 if (exportPath) fs.writeFileSync(exportPath, JSON.stringify(exported));

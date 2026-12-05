@@ -1,5 +1,144 @@
-(()=>{var i={152(e,t,i){t.SettingsTab=void 0;var s=i(117);let n=i(795);class a extends n.PluginSettingTab{__i18n=(0,s.getI18n)();__plugin;__filterListRefreshTimer=null;constructor(e,t){super(e,t),this.__plugin=t}hide(){null!==this.__filterListRefreshTimer&&(window.clearTimeout(this.__filterListRefreshTimer),this.__filterListRefreshTimer=null)}__createSettingsGroup(e,t){e=e.createDiv({cls:"setting-group"});return new n.Setting(e).setName(t).setHeading(),e.createDiv({cls:"setting-items"})}display(){null!==this.__filterListRefreshTimer&&(window.clearTimeout(this.__filterListRefreshTimer),this.__filterListRefreshTimer=null);var e=this.containerEl,t=(e.empty(),this.__createSettingsGroup(e,this.__i18n.settings.sections.folders)),t=(new n.Setting(t).setName(this.__i18n.settings.showFolderNodes.name).setDesc(this.__i18n.settings.showFolderNodes.desc).addToggle(e=>{e.setValue(this.__plugin.settings.showFolderNodes).onChange(async e=>{this.__plugin.settings.showFolderNodes=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.hideRootNode.name).setDesc(this.__i18n.settings.hideRootNode.desc).addToggle(e=>{e.setValue(this.__plugin.settings.hideRootNode).onChange(async e=>{this.__plugin.settings.hideRootNode=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.nodeColor.name).setDesc(this.__i18n.settings.nodeColor.desc).addColorPicker(e=>{e.setValue(this.__plugin.settings.nodeColor).onChange(async e=>{this.__plugin.settings.nodeColor=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),this.__createSettingsGroup(e,this.__i18n.settings.sections.headings)),t=(new n.Setting(t).setName(this.__i18n.settings.showHeadingNodes.name).setDesc(this.__i18n.settings.showHeadingNodes.desc).addToggle(e=>{e.setValue(this.__plugin.settings.showHeadingNodes).onChange(async e=>{this.__plugin.settings.showHeadingNodes=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.headingNodeColor.name).setDesc(this.__i18n.settings.headingNodeColor.desc).addColorPicker(e=>{e.setValue(this.__plugin.settings.headingNodeColor).onChange(async e=>{this.__plugin.settings.headingNodeColor=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.headingLinkAnchorMode.name).setDesc(this.__i18n.settings.headingLinkAnchorMode.desc).addDropdown(e=>{e.addOption("file-file",this.__i18n.settings.headingLinkAnchorMode.optionFileFile).addOption("file-heading",this.__i18n.settings.headingLinkAnchorMode.optionFileHeading).addOption("heading-file",this.__i18n.settings.headingLinkAnchorMode.optionHeadingFile).addOption("heading-heading",this.__i18n.settings.headingLinkAnchorMode.optionHeadingHeading).setValue(this.__plugin.settings.headingLinkAnchorMode).onChange(async e=>{this.__plugin.settings.headingLinkAnchorMode=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),this.__createSettingsGroup(e,this.__i18n.settings.sections.folderFilter)),t=(new n.Setting(t).setName(this.__i18n.settings.folderFilterMode.name).setDesc(this.__i18n.settings.folderFilterMode.desc).addDropdown(e=>{e.addOption("exclude",this.__i18n.settings.folderFilterMode.optionExclude).addOption("include",this.__i18n.settings.folderFilterMode.optionInclude).setValue(this.__plugin.settings.folderFilterMode).onChange(async e=>{this.__plugin.settings.folderFilterMode=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.folderFilterList.name).setDesc(this.__i18n.settings.folderFilterList.desc).addTextArea(e=>{e.setValue(this.__plugin.settings.folderFilterList.join("\n")).onChange(e=>{e=[...new Set(e.split("\n").map(e=>e.trim().replace(/\\/g,"/").replace(/^\/+|\/+$/g,"")).filter(e=>0<e.length))];this.__plugin.settings.folderFilterList=e,this.__plugin.saveSettings(),null!==this.__filterListRefreshTimer&&window.clearTimeout(this.__filterListRefreshTimer),this.__filterListRefreshTimer=window.setTimeout(()=>{this.__filterListRefreshTimer=null,this.__plugin.refreshGraphLeaves()},600)})}),new n.Setting(t).setName(this.__i18n.settings.folderFilterHideFiles.name).setDesc(this.__i18n.settings.folderFilterHideFiles.desc).addToggle(e=>{e.setValue(this.__plugin.settings.folderFilterHideFiles).onChange(async e=>{this.__plugin.settings.folderFilterHideFiles=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),this.__createSettingsGroup(e,this.__i18n.settings.sections.weighting));new n.Setting(t).setName(this.__i18n.settings.weightNodesBySubtree.name).setDesc(this.__i18n.settings.weightNodesBySubtree.desc).addToggle(e=>{e.setValue(this.__plugin.settings.weightNodesBySubtree).onChange(async e=>{this.__plugin.settings.weightNodesBySubtree=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})})}}t.SettingsTab=a},131(e,t,i){t.FoldingManager=void 0;let n=i(795);t.FoldingManager=class{app;settings;hierarchy;save;refresh;isCurrentlyInGraph;constructor(e,t,i,s,n,a){this.app=e,this.settings=t,this.hierarchy=i,this.save=s,this.refresh=n,this.isCurrentlyInGraph=a}handleFoldToggle(e){var t=this.hierarchy.getChildren(e);if(0!==t.length){e=this.hierarchy.getAllDescendants(e);if(0!==e.length){if(e.every(e=>this.settings.hiddenNodes[e]))for(var i of t)delete this.settings.hiddenNodes[i];else for(var s of e)this.settings.hiddenNodes[s]=!0;this.save(),this.refresh()}}}handleRecursiveUnfold(e){e=this.hierarchy.getAllDescendants(e).filter(e=>this.settings.hiddenNodes[e]);if(0!==e.length){for(var t of e)delete this.settings.hiddenNodes[t];this.save(),this.refresh()}}purge(){let e=!1;for(var t of Object.keys(this.settings.hiddenNodes))this.isCurrentlyInGraph(t)||this.isNodeIdValidInVault(t)||(delete this.settings.hiddenNodes[t],e=!0);return e}isNodeIdValidInVault(e){if(e.startsWith("/"))return"/"===e||(i=e.slice(1),this.app.vault.getAbstractFileByPath(i)instanceof n.TFolder);var i=e.indexOf("#");if(0<=i){var s=e.slice(0,i);let t=e.slice(i+1);i=this.app.metadataCache.getFirstLinkpathDest(s,"");return i?!!(s=this.app.metadataCache.getFileCache(i)?.headings)&&s.some(e=>e.heading===t):!1}return null!==this.app.metadataCache.getFirstLinkpathDest(e,"")||null!==this.app.vault.getAbstractFileByPath(e)}}},363(e,t,i){t.GraphDataInjector=void 0;let S=i(795),f="f2g_node",u="f2g_heading_node";t.GraphDataInjector=class{app;settings;hierarchy;foldingManager;save;folderNodeIds=new Set;allNodeIds=new Set;ghostFolderIds=new Set;ghostHeadingIds=new Set;constructor(e,t,i,s,n){this.app=e,this.settings=t,this.hierarchy=i,this.foldingManager=s,this.save=n}getFolderNodeIds(){return this.folderNodeIds}getAllNodeIds(){return this.allNodeIds}getGhostFolderIds(){return this.ghostFolderIds}getGhostHeadingIds(){return this.ghostHeadingIds}install(c,p){null==c.originalSetData&&(c.originalSetData=c.setData),c.setData=d=>{if(!c.originalSetData)throw new Error("originalSetData is undefined.");this.folderNodeIds.clear(),this.ghostFolderIds.clear(),this.ghostHeadingIds.clear(),this.hierarchy.reset();let h=new Set;if(this.settings.showFolderNodes){let s=this.settings.folderFilterList,i=this.settings.folderFilterMode,n=0<s.length,a=new Set,r=(a.add("/"),new Map),o=(Object.entries(d.nodes).forEach(([e,t])=>{if(!t.folderNode&&t.type!==f&&"tag"!==t.type)if(n)if("exclude"===i){t=this.getNodeContainingFolder(e);this.isPathCoveredByList(t,s)?h.add(e):(this.getNodeParentFolders(e).filter(e=>"/"===e||!this.isPathCoveredByList(e.slice(1),s)).forEach(e=>a.add(e)),r.set(e,this.getNodeParentFolder(e)))}else{let i=this.findShallowestCoveringEntry(this.getNodeContainingFolder(e),s);null===i?h.add(e):(t="/"+i,a.add(t),this.getNodeParentFolders(e).forEach(e=>{var t;"/"===e||(t=e.slice(1))!==i&&!t.startsWith(i+"/")||a.add(e)}),r.set(e,this.getNodeParentFolder(e)))}else this.getNodeParentFolders(e).forEach(e=>a.add(e)),r.set(e,this.getNodeParentFolder(e))}),new Map),t=e=>{var t;return"/"===e||(void 0!==(t=o.get(e))?t:(t=e.slice(1),t=this.app.vault.getAbstractFileByPath(t)instanceof S.TFolder,o.set(e,t),t))};if(a.forEach(e=>{d.nodes[e]={type:f,links:{},folderNode:!0},this.folderNodeIds.add(e),t(e)||this.ghostFolderIds.add(e)}),a.forEach(e=>{var t;"/"!==e&&(t=this.getNodeParentFolder(e),t=a.has(t)?t:"/",d.nodes[t].links[e]=!0,this.hierarchy.addChild(t,e))}),r.forEach((e,t)=>{a.has(e)&&(d.nodes[e].links[t]=!0,this.hierarchy.addChild(e,t))}),this.settings.hideRootNode&&d.nodes["/"]&&delete d.nodes["/"],this.settings.folderFilterHideFiles&&0<h.size){for(var e of h)delete d.nodes[e];for(var l of Object.values(d.nodes))for(var g of Object.keys(l.links))h.has(g)&&delete l.links[g]}}if(this.settings.showHeadingNodes){var s=Object.keys(d.nodes).filter(e=>{e=d.nodes[e];return e.type!==f&&e.type!==u}),n=this.settings.headingLinkAnchorMode;let t="heading-file"===n||"heading-heading"===n,i="file-heading"===n||"heading-heading"===n;if(s.forEach(e=>this.injectHeadingNodesForFile(d,e,t,i)),s.forEach(e=>this.injectGhostHeadingNodesForFile(d,e)),s.forEach(e=>this.rewireFragmentLinksForFile(d,e,t,i)),this.settings.folderFilterHideFiles&&0<h.size)for(var a of Object.values(d.nodes))for(var r of Object.keys(a.links))h.has(r)&&delete a.links[r]}this.allNodeIds=new Set(Object.keys(d.nodes)),c.__f2gUniverse=this.allNodeIds,c.__f2gInjector=this,this.foldingManager.purge()&&this.save(),this.hierarchy.computeCollapsedSet(),this.hierarchy.computeVisibleDescendantCounts();for(var t of Object.keys(this.settings.hiddenNodes))this.__f2gReveal&&this.__f2gReveal.has(t)||delete d.nodes[t];for(var i of Object.values(d.nodes))for(var o of Object.keys(i.links))this.settings.hiddenNodes[o]&&!(this.__f2gReveal&&this.__f2gReveal.has(o))&&delete i.links[o];n=c.originalSetData(d);c.__f2gNeedLayout=!0;return p(c),n}}injectHeadingNodesForFile(a,r,o,d){let h=this.app.metadataCache.getFirstLinkpathDest(r,"");if(h&&"md"===h.extension){var e=this.app.metadataCache.getFileCache(h);if(e&&e.headings&&0!==e.headings.length){let n=e.headings;e=[...e.links??[],...e.embeds??[]];n.forEach(e=>{e=this.buildHeadingNodeId(r,e.heading);a.nodes[e]={type:u,links:{}}});let s=[];n.forEach(e=>{for(;0<s.length&&s[s.length-1].level>=e.level;)s.pop();var t=this.buildHeadingNodeId(r,e.heading),i=s[s.length-1],i=i?this.buildHeadingNodeId(r,i.heading):r;a.nodes[i].links[t]=!0,this.hierarchy.addChild(i,t),s.push(e)}),e.forEach(e=>{var t,i,s=this.findOwningHeading(n,e.position.start.line);s&&(t=(t=this.app.metadataCache.getFirstLinkpathDest((0,S.getLinkpath)(e.link),h.path))&&this.resolveGraphNodeId(a,t))&&(!(0<=(i=e.link.indexOf("#")))||e.link.slice(i+1).startsWith("^")||o||d)&&(e=o?this.buildHeadingNodeId(r,s.heading):r,a.nodes[e].links[t]=!0)})}}}rewireFragmentLinksForFile(e,s,a,r){if(a||r){var t=this.app.metadataCache.getFirstLinkpathDest(s,"");if(t&&"md"===t.extension){var o=this.app.metadataCache.getFileCache(t);if(o){var d=o.headings??[],o=[...o.links??[],...o.embeds??[]];let n=new Map;var h=(e,t)=>{let i=n.get(e),s=(i||(i=new Map,n.set(e,i)),i.get(t));return s||(s={hasBareLink:!1,hasFragmentRef:!1,headingNodes:new Set},i.set(t,s)),s};let i=new Map;var l,g,c,p=e=>{let t=i.get(e);return t||(t={hasBareLink:!1,hasFragmentRef:!1},i.set(e,t)),t};for(l of o){var f=this.findOwningHeading(d,l.position.start.line);if(!a||r||f){var u=this.app.metadataCache.getFirstLinkpathDest((0,S.getLinkpath)(l.link),t.path);if(u){var _=this.resolveGraphNodeId(e,u);if(_&&e.nodes[_]){var v=h(a&&f?this.buildHeadingNodeId(s,f.heading):s,_),w=l.link.indexOf("#");if(w<0)v.hasBareLink=!0,a&&!r&&(p(_).hasBareLink=!0);else{w=l.link.slice(w+1);if(w.startsWith("^"))v.hasBareLink=!0,a&&!r&&(p(_).hasBareLink=!0);else if(r){u=this.app.metadataCache.getFileCache(u);let t=w.toLowerCase();w=u?.headings?.find(e=>e.heading.toLowerCase()===t);w&&(u=this.buildHeadingNodeId(_,w.heading),e.nodes[u])&&(v.headingNodes.add(u),v.hasFragmentRef=!0)}else v.hasFragmentRef=!0,p(_).hasFragmentRef=!0}}}else{if(!r)continue;w=l.link.indexOf("#");if(w<0)continue;u=l.link.slice(w+1);if(u.startsWith("^"))continue;v=(0,S.getLinkpath)(l.link.slice(0,w));let t=this.findUnresolvedNodeId(e,v);if(!t||!e.nodes[t])continue;let i=u.toLowerCase();_=[...this.ghostHeadingIds].find(e=>e.startsWith(t+"#")&&e.slice(t.length+1).toLowerCase()===i)??null;if(!_||!e.nodes[_])continue;u=h(a&&f?this.buildHeadingNodeId(s,f.heading):s,t);u.headingNodes.add(_),u.hasFragmentRef=!0}}}for([g,c]of n){var m=e.nodes[g];if(m)for(var[y,F]of c){for(var N of F.headingNodes)m.links[N]=!0;F.hasFragmentRef&&!F.hasBareLink&&delete m.links[y]}}if(a&&!r){var C=e.nodes[s];if(C)for(var[L,k]of i)k.hasFragmentRef&&!k.hasBareLink&&delete C.links[L]}}}}}injectGhostHeadingNodesForFile(e,t){var i=this.app.metadataCache.getFirstLinkpathDest(t,"");if(i&&"md"===i.extension){var s,t=this.app.metadataCache.getFileCache(i);if(t)for(s of[...t.links??[],...t.embeds??[]]){var n=s.link,a=n.indexOf("#");if(!(a<0)){var r=n.slice(0,a),n=n.slice(a+1);if(!n.startsWith("^")){a=this.app.metadataCache.getFirstLinkpathDest((0,S.getLinkpath)(r),i.path);if(a&&"md"===a.extension){var o=this.resolveGraphNodeId(e,a);if(o&&e.nodes[o]){var a=this.app.metadataCache.getFileCache(a)?.headings??[];let t=n.toLowerCase();a.some(e=>e.heading.toLowerCase()===t)||(a=this.buildHeadingNodeId(o,n),e.nodes[a])||(e.nodes[a]={type:u,links:{}},e.nodes[o].links[a]=!0,this.hierarchy.addChild(o,a),this.ghostHeadingIds.add(a))}}else{o=(0,S.getLinkpath)(r),a=this.findUnresolvedNodeId(e,o);a&&(r=this.buildHeadingNodeId(a,n),e.nodes[r]||(e.nodes[r]={type:u,links:{}},e.nodes[a].links[r]=!0,this.hierarchy.addChild(a,r),this.ghostHeadingIds.add(r)))}}}}}}findOwningHeading(e,t){let i=null;for(var s of e){if(!(s.position.start.line<=t))break;i=s}return i}buildHeadingNodeId(e,t){return e+"#"+t}resolveGraphNodeId(e,t){var i;return e.nodes[t.path]?t.path:(i="md"===t.extension?t.path.slice(0,-3):t.path,e.nodes[i]?i:e.nodes[t.basename]?t.basename:t.path)}findUnresolvedNodeId(e,t){var i;return e.nodes[t]?t:(i=t.endsWith(".md")?t.slice(0,-3):null)&&e.nodes[i]?i:(t=(i=0<=(i=t.lastIndexOf("/"))?t.slice(i+1):t).endsWith(".md")?i.slice(0,-3):i,e.nodes[t]?t:null)}getNodeContainingFolder(e){return this.getNodeParentFolder(e).slice(1)}isPathCoveredByList(t,e){return e.some(e=>t===e||t.startsWith(e+"/"))}findShallowestCoveringEntry(e,t){let i=null,s=1/0;for(var n of t){var a;(e===n||e.startsWith(n+"/"))&&(a=n.split("/").length)<s&&(s=a,i=n)}return i}getNodeParentFolders(e){let t=["/"];e=e.split("/"),e=e.slice(0,e.length-1).filter(e=>""!==e);let i="";return e.forEach(e=>{i+="/"+e,t.push(i)}),t}getNodeParentFolder(e){e=e.split("/");return"/"+e.slice(0,e.length-1).filter(e=>""!==e).join("/")}}},822(e,t,i){t.GraphInteractions=void 0;let a=i(795);class s{app;getFolderNodeIds;getAllNodeIds;handleFoldToggle;getGhostFolderIds;getGhostHeadingIds;refreshGraphLeaves;shiftHeld=!1;modHeld=!1;suppressNextContextMenu=!1;originalOpenLinkText=null;contextMenuAbortControllers=new WeakMap;activeAbortControllers=new Set;onKeyDown=e=>{"Shift"===e.key&&(this.shiftHeld=!0),"Control"!==e.key&&"Meta"!==e.key||(this.modHeld=!0)};onKeyUp=e=>{"Shift"===e.key&&(this.shiftHeld=!1),"Control"!==e.key&&"Meta"!==e.key||(this.modHeld=!1)};onBlur=()=>{this.shiftHeld=!1,this.modHeld=!1};constructor(e,t,i,s,n,a,r){this.app=e,this.getFolderNodeIds=t,this.getAllNodeIds=i,this.handleFoldToggle=s,this.getGhostFolderIds=n,this.getGhostHeadingIds=a,this.refreshGraphLeaves=r}getSuppressNextContextMenu(){return this.suppressNextContextMenu}setSuppressNextContextMenu(e){this.suppressNextContextMenu=e}registerKeyListeners(){window.addEventListener("keydown",this.onKeyDown,!0),window.addEventListener("keyup",this.onKeyUp,!0),window.addEventListener("blur",this.onBlur,!0)}unregisterKeyListeners(){window.removeEventListener("keydown",this.onKeyDown,!0),window.removeEventListener("keyup",this.onKeyUp,!0),window.removeEventListener("blur",this.onBlur,!0)}abortAllContextMenuSuppressors(){this.activeAbortControllers.forEach(e=>e.abort()),this.activeAbortControllers.clear()}wrapOpenLinkText(){var e=this.app.workspace;this.originalOpenLinkText=e.openLinkText.bind(e),e.openLinkText=(e,t,i,s)=>{var n="graph"===this.app.workspace.getMostRecentLeaf()?.view?.getViewType?.();return this.shiftHeld&&n&&this.getAllNodeIds().has(e)?(this.handleFoldToggle(e),Promise.resolve()):this.modHeld&&n&&this.getFolderNodeIds().has(e)?(this.applyFolderPathFilter(e),Promise.resolve()):this.getGhostFolderIds().has(e)?this.createGhostFolder(e):this.getGhostHeadingIds().has(e)?this.createGhostHeading(e):this.getFolderNodeIds().has(e)?(this.revealFolderInExplorer(e),Promise.resolve()):this.originalOpenLinkText(e,t,i,s)}}unwrapOpenLinkText(){this.originalOpenLinkText&&(this.app.workspace.openLinkText=this.originalOpenLinkText,this.originalOpenLinkText=null)}async createGhostFolder(e){var t=e.slice(1);try{await this.app.vault.createFolder(t)}catch{}this.refreshGraphLeaves(),this.revealFolderInExplorer(e)}async createGhostHeading(e){var s=e.indexOf("#");if(!(s<0)){var n=e.slice(0,s);let i=e.slice(s+1);s=this.app.metadataCache.getFirstLinkpathDest((0,a.getLinkpath)(n),"");let t=s;if(s)await this.app.vault.process(s,e=>{var t=""===e||e.endsWith("\n")?"":"\n";return e+t+"## "+i+"\n"});else{let e=n.startsWith("/")?n.slice(1):n;s=e.lastIndexOf("/"),n=((0<=s?e.slice(s+1):e).includes(".")||(e+=".md"),0<=s?e.slice(0,s):"");if(n)try{await this.app.vault.createFolder(n)}catch{}try{t=await this.app.vault.create(e,"## "+i+"\n")}catch{}}this.refreshGraphLeaves(),this.__openAtHeadingOnceIndexed(e,t,i)}}__openAtHeadingOnceIndexed(e,t,i){let s=()=>{this.originalOpenLinkText?.(e,"",!1)};if(!t)return void s();let n=i.toLowerCase(),a=()=>!!(this.app.metadataCache.getFileCache(t)?.headings)?.some(e=>e.heading.toLowerCase()===n);if(a())return void s();let r=!1,o=()=>{r||(r=!0,this.app.metadataCache.offref(d),window.clearTimeout(h),s())},d=this.app.metadataCache.on("changed",e=>{e.path===t.path&&a()&&o()}),h=window.setTimeout(o,2e3)}applyFolderPathFilter(e){var t=this.app.workspace.getMostRecentLeaf(),i=t?.view?.dataEngine,s=i?.filterOptions?.search;if(s?.setValue){var n=e.slice(1);s.setValue(""===n?"":'path:"'+n+'"'),i?.updateSearch?i.updateSearch():i?.requestUpdateSearch?.run?.();try{t?.view?.showSearch?.()}catch{}}else this.revealFolderInExplorer(e)}revealFolderInExplorer(t){var i,t="/"===t?"":t.slice(1),t=""===t?this.app.vault.getRoot():this.app.vault.getAbstractFileByPath(t);if(t){let e=this.app.workspace.getLeavesOfType("file-explorer")[0];e||(i=this.app.workspace.getLeftLeaf(!1))&&(i.setViewState({type:"file-explorer"}),e=i),e&&(this.app.workspace.revealLeaf(e),(this.app.internalPlugins?.getPluginById?.("file-explorer")?.instance)?.revealInFolder?.(t))}}installContextMenuSuppressor(e){var e=e.view.containerEl,t=this.contextMenuAbortControllers.get(e),t=(t&&(t.abort(),this.activeAbortControllers.delete(t)),new AbortController);this.contextMenuAbortControllers.set(e,t),this.activeAbortControllers.add(t),e.addEventListener("contextmenu",e=>{this.suppressNextContextMenu&&(e.preventDefault(),e.stopPropagation(),this.suppressNextContextMenu=!1)},{capture:!0,signal:t.signal})}}t.GraphInteractions=s},72(e,t){t.NodePrototypePatcher=void 0;let a="f2g_heading_node";t.NodePrototypePatcher=class{settings;hierarchy;handleRecursiveUnfold;setSuppressNextContextMenu;getSuppressNextContextMenu;isGhostNode;constructor(e,t,i,s,n,a,o,r){this.settings=e,this.hierarchy=t,this.handleRecursiveUnfold=i,this.getSuppressNextContextMenu=s,this.setSuppressNextContextMenu=n,this.isGhostNode=a,this.app=o,this.refresh=r}/*
- * folders2graph 补丁方法（补丁版本 1.2.0+layered.16）
+(()=>{var i={152(e,t,i){t.SettingsTab=void 0;var s=i(117);let n=i(795);class a extends n.PluginSettingTab{__i18n=(0,s.getI18n)();__plugin;__filterListRefreshTimer=null;constructor(e,t){super(e,t),this.__plugin=t}hide(){null!==this.__filterListRefreshTimer&&(window.clearTimeout(this.__filterListRefreshTimer),this.__filterListRefreshTimer=null)}__createSettingsGroup(e,t){e=e.createDiv({cls:"setting-group"});return new n.Setting(e).setName(t).setHeading(),e.createDiv({cls:"setting-items"})}display(){null!==this.__filterListRefreshTimer&&(window.clearTimeout(this.__filterListRefreshTimer),this.__filterListRefreshTimer=null);var e=this.containerEl,t=(e.empty(),this.__createSettingsGroup(e,this.__i18n.settings.sections.folders)),t=(new n.Setting(t).setName(this.__i18n.settings.showFolderNodes.name).setDesc(this.__i18n.settings.showFolderNodes.desc).addToggle(e=>{e.setValue(this.__plugin.settings.showFolderNodes).onChange(async e=>{this.__plugin.settings.showFolderNodes=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.hideRootNode.name).setDesc(this.__i18n.settings.hideRootNode.desc).addToggle(e=>{e.setValue(this.__plugin.settings.hideRootNode).onChange(async e=>{this.__plugin.settings.hideRootNode=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.nodeColor.name).setDesc(this.__i18n.settings.nodeColor.desc).addColorPicker(e=>{e.setValue(this.__plugin.settings.nodeColor).onChange(async e=>{this.__plugin.settings.nodeColor=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),this.__createSettingsGroup(e,this.__i18n.settings.sections.headings)),t=(new n.Setting(t).setName(this.__i18n.settings.showHeadingNodes.name).setDesc(this.__i18n.settings.showHeadingNodes.desc).addToggle(e=>{e.setValue(this.__plugin.settings.showHeadingNodes).onChange(async e=>{this.__plugin.settings.showHeadingNodes=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.headingNodeColor.name).setDesc(this.__i18n.settings.headingNodeColor.desc).addColorPicker(e=>{e.setValue(this.__plugin.settings.headingNodeColor).onChange(async e=>{this.__plugin.settings.headingNodeColor=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.headingLinkAnchorMode.name).setDesc(this.__i18n.settings.headingLinkAnchorMode.desc).addDropdown(e=>{e.addOption("file-file",this.__i18n.settings.headingLinkAnchorMode.optionFileFile).addOption("file-heading",this.__i18n.settings.headingLinkAnchorMode.optionFileHeading).addOption("heading-file",this.__i18n.settings.headingLinkAnchorMode.optionHeadingFile).addOption("heading-heading",this.__i18n.settings.headingLinkAnchorMode.optionHeadingHeading).setValue(this.__plugin.settings.headingLinkAnchorMode).onChange(async e=>{this.__plugin.settings.headingLinkAnchorMode=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),this.__createSettingsGroup(e,this.__i18n.settings.sections.folderFilter)),t=(new n.Setting(t).setName(this.__i18n.settings.folderFilterMode.name).setDesc(this.__i18n.settings.folderFilterMode.desc).addDropdown(e=>{e.addOption("exclude",this.__i18n.settings.folderFilterMode.optionExclude).addOption("include",this.__i18n.settings.folderFilterMode.optionInclude).setValue(this.__plugin.settings.folderFilterMode).onChange(async e=>{this.__plugin.settings.folderFilterMode=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),new n.Setting(t).setName(this.__i18n.settings.folderFilterList.name).setDesc(this.__i18n.settings.folderFilterList.desc).addTextArea(e=>{e.setValue(this.__plugin.settings.folderFilterList.join("\n")).onChange(e=>{e=[...new Set(e.split("\n").map(e=>e.trim().replace(/\\/g,"/").replace(/^\/+|\/+$/g,"")).filter(e=>0<e.length))];this.__plugin.settings.folderFilterList=e,this.__plugin.saveSettings(),null!==this.__filterListRefreshTimer&&window.clearTimeout(this.__filterListRefreshTimer),this.__filterListRefreshTimer=window.setTimeout(()=>{this.__filterListRefreshTimer=null,this.__plugin.refreshGraphLeaves()},600)})}),new n.Setting(t).setName(this.__i18n.settings.folderFilterHideFiles.name).setDesc(this.__i18n.settings.folderFilterHideFiles.desc).addToggle(e=>{e.setValue(this.__plugin.settings.folderFilterHideFiles).onChange(async e=>{this.__plugin.settings.folderFilterHideFiles=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})}),this.__createSettingsGroup(e,this.__i18n.settings.sections.weighting));new n.Setting(t).setName(this.__i18n.settings.weightNodesBySubtree.name).setDesc(this.__i18n.settings.weightNodesBySubtree.desc).addToggle(e=>{e.setValue(this.__plugin.settings.weightNodesBySubtree).onChange(async e=>{this.__plugin.settings.weightNodesBySubtree=e,await this.__plugin.saveSettings(),this.__plugin.refreshGraphLeaves()})})}}t.SettingsTab=a},131(e,t,i){t.FoldingManager=void 0;let n=i(795);t.FoldingManager=class{app;settings;hierarchy;save;refresh;isCurrentlyInGraph;constructor(e,t,i,s,n,a){this.app=e,this.settings=t,this.hierarchy=i,this.save=s,this.refresh=n,this.isCurrentlyInGraph=a}handleFoldToggle(e){var t=this.hierarchy.getChildren(e);if(0!==t.length){e=this.hierarchy.getAllDescendants(e);if(0!==e.length){if(e.every(e=>this.settings.hiddenNodes[e]))for(var i of t)delete this.settings.hiddenNodes[i];else for(var s of e)this.settings.hiddenNodes[s]=!0;this.save(),this.refresh()}}}handleRecursiveUnfold(e){e=this.hierarchy.getAllDescendants(e).filter(e=>this.settings.hiddenNodes[e]);if(0!==e.length){for(var t of e)delete this.settings.hiddenNodes[t];this.save(),this.refresh()}}purge(){let e=!1;for(var t of Object.keys(this.settings.hiddenNodes))this.isCurrentlyInGraph(t)||this.isNodeIdValidInVault(t)||(delete this.settings.hiddenNodes[t],e=!0);return e}isNodeIdValidInVault(e){if(e.startsWith("/"))return"/"===e||(i=e.slice(1),this.app.vault.getAbstractFileByPath(i)instanceof n.TFolder);var i=e.indexOf("#");if(0<=i){var s=e.slice(0,i);let t=e.slice(i+1);i=this.app.metadataCache.getFirstLinkpathDest(s,"");return i?!!(s=this.app.metadataCache.getFileCache(i)?.headings)&&s.some(e=>e.heading===t):!1}return null!==this.app.metadataCache.getFirstLinkpathDest(e,"")||null!==this.app.vault.getAbstractFileByPath(e)}}},363(e,t,i){t.GraphDataInjector=void 0;let S=i(795),f="f2g_node",u="f2g_heading_node";t.GraphDataInjector=class{app;settings;hierarchy;foldingManager;save;folderNodeIds=new Set;allNodeIds=new Set;ghostFolderIds=new Set;ghostHeadingIds=new Set;constructor(e,t,i,s,n){this.app=e,this.settings=t,this.hierarchy=i,this.foldingManager=s,this.save=n}getFolderNodeIds(){return this.folderNodeIds}getAllNodeIds(){return this.allNodeIds}getGhostFolderIds(){return this.ghostFolderIds}getGhostHeadingIds(){return this.ghostHeadingIds}/*
+ * folders2graph 注入器补丁方法（补丁版本 1.2.0+layered.21）
+ *
+ * 由 apply.py 插入 GraphDataInjector 类体。只能写类方法。
+ *
+ * __f2gApplyVaultFilters：
+ *   1) hidePathPatterns —— 按 glob 隐藏笔记（默认不进图谱，不是折叠）
+ *   2) transparentFolders —— 文件夹不建节点，子节点挂到最近的非透明祖先
+ *
+ * .18：glob 匹配对笔记路径同时试探「带 / 不带 .md」，避免 Obsidian 节点 id 与配置写法不一致时漏藏。
+ * 布局侧 .20 改动见 patch-methods.js（radialLabelWidth 等）。
+ */
+
+__f2gGlobMatch(path, pattern) {
+  const p = String(pattern || "").replace(/\\/g, "/");
+  const s = String(path || "").replace(/\\/g, "/");
+  let re = "^";
+  for (let i = 0; i < p.length; ) {
+    if (p[i] === "*" && p[i + 1] === "*") {
+      re += ".*";
+      i += 2;
+      if (p[i] === "/") i++;
+    } else if (p[i] === "*") {
+      re += "[^/]*";
+      i++;
+    } else if (".+^${}()|[]\\".indexOf(p[i]) >= 0) {
+      re += "\\" + p[i];
+      i++;
+    } else {
+      re += p[i];
+      i++;
+    }
+  }
+  re += "$";
+  try { return new RegExp(re).test(s); } catch (err) { return false; }
+}
+
+/* 笔记 id / 模式都可能带或不带 .md，两侧各扩一版再比 */
+__f2gNoteMatchesPattern(id, pattern) {
+  const ids = [String(id || "").replace(/\\/g, "/")];
+  const base = ids[0].toLowerCase().endsWith(".md") ? ids[0].slice(0, -3) : ids[0];
+  if (ids.indexOf(base) < 0) ids.push(base);
+  if (ids.indexOf(base + ".md") < 0) ids.push(base + ".md");
+  const pats = [String(pattern || "").replace(/\\/g, "/")];
+  const pb = pats[0].toLowerCase().endsWith(".md") ? pats[0].slice(0, -3) : pats[0];
+  if (pats.indexOf(pb) < 0) pats.push(pb);
+  if (!pb.endsWith("*") && pats.indexOf(pb + ".md") < 0) pats.push(pb + ".md");
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = 0; j < pats.length; j++) {
+      if (this.__f2gGlobMatch(ids[i], pats[j])) return true;
+    }
+  }
+  return false;
+}
+
+__f2gNormFolderId(p) {
+  p = String(p || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  return p ? "/" + p : null;
+}
+
+__f2gApplyVaultFilters(d) {
+  try {
+    const S = this.settings, H = this.hierarchy;
+    if (!d || !d.nodes) return;
+    const patterns = Array.isArray(S.hidePathPatterns) ? S.hidePathPatterns : [];
+    const transparent = (Array.isArray(S.transparentFolders) ? S.transparentFolders : [])
+      .map(x => this.__f2gNormFolderId(x))
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length);
+    const isTransparent = id => transparent.indexOf(id) >= 0;
+
+    /* 1. 按路径模式删除笔记节点（及指向它们的边） */
+    if (patterns.length) {
+      const hide = [];
+      for (const id of Object.keys(d.nodes)) {
+        if (id.charAt(0) === "/") continue;
+        for (let i = 0; i < patterns.length; i++) {
+          if (this.__f2gNoteMatchesPattern(id, patterns[i])) { hide.push(id); break; }
+        }
+      }
+      for (let i = 0; i < hide.length; i++) {
+        const id = hide[i];
+        delete d.nodes[id];
+        const par = H.parent[id];
+        if (par && H.children[par]) {
+          const ix = H.children[par].indexOf(id);
+          if (ix >= 0) H.children[par].splice(ix, 1);
+        }
+        delete H.parent[id];
+        delete H.children[id];
+      }
+      for (const n of Object.values(d.nodes)) {
+        if (!n || !n.links) continue;
+        for (let i = 0; i < hide.length; i++) delete n.links[hide[i]];
+      }
+    }
+
+    /* 2. 透明文件夹：子挂到非透明祖先，删除夹节点 */
+    for (let ti = 0; ti < transparent.length; ti++) {
+      const tid = transparent[ti];
+      if (!d.nodes[tid]) continue;
+      let parent = H.parent[tid] || "/";
+      while (parent && parent !== "/" && isTransparent(parent)) parent = H.parent[parent] || "/";
+      if (!d.nodes[parent]) parent = "/";
+      const kids = (H.children[tid] || []).slice();
+      for (let k = 0; k < kids.length; k++) {
+        const child = kids[k];
+        if (d.nodes[tid] && d.nodes[tid].links) delete d.nodes[tid].links[child];
+        if (d.nodes[parent]) {
+          d.nodes[parent].links = d.nodes[parent].links || {};
+          d.nodes[parent].links[child] = true;
+        }
+        H.parent[child] = parent;
+        if (!H.children[parent]) H.children[parent] = [];
+        if (H.children[parent].indexOf(child) < 0) H.children[parent].push(child);
+      }
+      const gp = H.parent[tid];
+      if (gp && H.children[gp]) {
+        const ix = H.children[gp].indexOf(tid);
+        if (ix >= 0) H.children[gp].splice(ix, 1);
+      }
+      if (gp && d.nodes[gp] && d.nodes[gp].links) delete d.nodes[gp].links[tid];
+      delete d.nodes[tid];
+      delete H.children[tid];
+      delete H.parent[tid];
+      this.folderNodeIds.delete(tid);
+      this.ghostFolderIds.delete(tid);
+    }
+  } catch (err) {}
+}
+
+install(c,p){null==c.originalSetData&&(c.originalSetData=c.setData),c.setData=d=>{if(!c.originalSetData)throw new Error("originalSetData is undefined.");this.folderNodeIds.clear(),this.ghostFolderIds.clear(),this.ghostHeadingIds.clear(),this.hierarchy.reset();let h=new Set;if(this.settings.showFolderNodes){let s=this.settings.folderFilterList,i=this.settings.folderFilterMode,n=0<s.length,a=new Set,r=(a.add("/"),new Map),o=(Object.entries(d.nodes).forEach(([e,t])=>{if(!t.folderNode&&t.type!==f&&"tag"!==t.type)if(n)if("exclude"===i){t=this.getNodeContainingFolder(e);this.isPathCoveredByList(t,s)?h.add(e):(this.getNodeParentFolders(e).filter(e=>"/"===e||!this.isPathCoveredByList(e.slice(1),s)).forEach(e=>a.add(e)),r.set(e,this.getNodeParentFolder(e)))}else{let i=this.findShallowestCoveringEntry(this.getNodeContainingFolder(e),s);null===i?h.add(e):(t="/"+i,a.add(t),this.getNodeParentFolders(e).forEach(e=>{var t;"/"===e||(t=e.slice(1))!==i&&!t.startsWith(i+"/")||a.add(e)}),r.set(e,this.getNodeParentFolder(e)))}else this.getNodeParentFolders(e).forEach(e=>a.add(e)),r.set(e,this.getNodeParentFolder(e))}),new Map),t=e=>{var t;return"/"===e||(void 0!==(t=o.get(e))?t:(t=e.slice(1),t=this.app.vault.getAbstractFileByPath(t)instanceof S.TFolder,o.set(e,t),t))};if(a.forEach(e=>{d.nodes[e]={type:f,links:{},folderNode:!0},this.folderNodeIds.add(e),t(e)||this.ghostFolderIds.add(e)}),a.forEach(e=>{var t;"/"!==e&&(t=this.getNodeParentFolder(e),t=a.has(t)?t:"/",d.nodes[t].links[e]=!0,this.hierarchy.addChild(t,e))}),r.forEach((e,t)=>{a.has(e)&&(d.nodes[e].links[t]=!0,this.hierarchy.addChild(e,t))}),this.settings.hideRootNode&&d.nodes["/"]&&delete d.nodes["/"],this.settings.folderFilterHideFiles&&0<h.size){for(var e of h)delete d.nodes[e];for(var l of Object.values(d.nodes))for(var g of Object.keys(l.links))h.has(g)&&delete l.links[g]}}if(this.settings.showHeadingNodes){var s=Object.keys(d.nodes).filter(e=>{e=d.nodes[e];return e.type!==f&&e.type!==u}),n=this.settings.headingLinkAnchorMode;let t="heading-file"===n||"heading-heading"===n,i="file-heading"===n||"heading-heading"===n;if(s.forEach(e=>this.injectHeadingNodesForFile(d,e,t,i)),s.forEach(e=>this.injectGhostHeadingNodesForFile(d,e)),s.forEach(e=>this.rewireFragmentLinksForFile(d,e,t,i)),this.settings.folderFilterHideFiles&&0<h.size)for(var a of Object.values(d.nodes))for(var r of Object.keys(a.links))h.has(r)&&delete a.links[r]}this.__f2gApplyVaultFilters(d),this.allNodeIds=new Set(Object.keys(d.nodes)),c.__f2gUniverse=this.allNodeIds,c.__f2gInjector=this,this.foldingManager.purge()&&this.save(),this.hierarchy.computeCollapsedSet(),this.hierarchy.computeVisibleDescendantCounts();for(var t of Object.keys(this.settings.hiddenNodes))this.__f2gReveal&&this.__f2gReveal.has(t)||delete d.nodes[t];for(var i of Object.values(d.nodes))for(var o of Object.keys(i.links))this.settings.hiddenNodes[o]&&!(this.__f2gReveal&&this.__f2gReveal.has(o))&&delete i.links[o];n=c.originalSetData(d);c.__f2gNeedLayout=!0;return p(c),n}}injectHeadingNodesForFile(a,r,o,d){let h=this.app.metadataCache.getFirstLinkpathDest(r,"");if(h&&"md"===h.extension){var e=this.app.metadataCache.getFileCache(h);if(e&&e.headings&&0!==e.headings.length){let n=e.headings;e=[...e.links??[],...e.embeds??[]];n.forEach(e=>{e=this.buildHeadingNodeId(r,e.heading);a.nodes[e]={type:u,links:{}}});let s=[];n.forEach(e=>{for(;0<s.length&&s[s.length-1].level>=e.level;)s.pop();var t=this.buildHeadingNodeId(r,e.heading),i=s[s.length-1],i=i?this.buildHeadingNodeId(r,i.heading):r;a.nodes[i].links[t]=!0,this.hierarchy.addChild(i,t),s.push(e)}),e.forEach(e=>{var t,i,s=this.findOwningHeading(n,e.position.start.line);s&&(t=(t=this.app.metadataCache.getFirstLinkpathDest((0,S.getLinkpath)(e.link),h.path))&&this.resolveGraphNodeId(a,t))&&(!(0<=(i=e.link.indexOf("#")))||e.link.slice(i+1).startsWith("^")||o||d)&&(e=o?this.buildHeadingNodeId(r,s.heading):r,a.nodes[e].links[t]=!0)})}}}rewireFragmentLinksForFile(e,s,a,r){if(a||r){var t=this.app.metadataCache.getFirstLinkpathDest(s,"");if(t&&"md"===t.extension){var o=this.app.metadataCache.getFileCache(t);if(o){var d=o.headings??[],o=[...o.links??[],...o.embeds??[]];let n=new Map;var h=(e,t)=>{let i=n.get(e),s=(i||(i=new Map,n.set(e,i)),i.get(t));return s||(s={hasBareLink:!1,hasFragmentRef:!1,headingNodes:new Set},i.set(t,s)),s};let i=new Map;var l,g,c,p=e=>{let t=i.get(e);return t||(t={hasBareLink:!1,hasFragmentRef:!1},i.set(e,t)),t};for(l of o){var f=this.findOwningHeading(d,l.position.start.line);if(!a||r||f){var u=this.app.metadataCache.getFirstLinkpathDest((0,S.getLinkpath)(l.link),t.path);if(u){var _=this.resolveGraphNodeId(e,u);if(_&&e.nodes[_]){var v=h(a&&f?this.buildHeadingNodeId(s,f.heading):s,_),w=l.link.indexOf("#");if(w<0)v.hasBareLink=!0,a&&!r&&(p(_).hasBareLink=!0);else{w=l.link.slice(w+1);if(w.startsWith("^"))v.hasBareLink=!0,a&&!r&&(p(_).hasBareLink=!0);else if(r){u=this.app.metadataCache.getFileCache(u);let t=w.toLowerCase();w=u?.headings?.find(e=>e.heading.toLowerCase()===t);w&&(u=this.buildHeadingNodeId(_,w.heading),e.nodes[u])&&(v.headingNodes.add(u),v.hasFragmentRef=!0)}else v.hasFragmentRef=!0,p(_).hasFragmentRef=!0}}}else{if(!r)continue;w=l.link.indexOf("#");if(w<0)continue;u=l.link.slice(w+1);if(u.startsWith("^"))continue;v=(0,S.getLinkpath)(l.link.slice(0,w));let t=this.findUnresolvedNodeId(e,v);if(!t||!e.nodes[t])continue;let i=u.toLowerCase();_=[...this.ghostHeadingIds].find(e=>e.startsWith(t+"#")&&e.slice(t.length+1).toLowerCase()===i)??null;if(!_||!e.nodes[_])continue;u=h(a&&f?this.buildHeadingNodeId(s,f.heading):s,t);u.headingNodes.add(_),u.hasFragmentRef=!0}}}for([g,c]of n){var m=e.nodes[g];if(m)for(var[y,F]of c){for(var N of F.headingNodes)m.links[N]=!0;F.hasFragmentRef&&!F.hasBareLink&&delete m.links[y]}}if(a&&!r){var C=e.nodes[s];if(C)for(var[L,k]of i)k.hasFragmentRef&&!k.hasBareLink&&delete C.links[L]}}}}}injectGhostHeadingNodesForFile(e,t){var i=this.app.metadataCache.getFirstLinkpathDest(t,"");if(i&&"md"===i.extension){var s,t=this.app.metadataCache.getFileCache(i);if(t)for(s of[...t.links??[],...t.embeds??[]]){var n=s.link,a=n.indexOf("#");if(!(a<0)){var r=n.slice(0,a),n=n.slice(a+1);if(!n.startsWith("^")){a=this.app.metadataCache.getFirstLinkpathDest((0,S.getLinkpath)(r),i.path);if(a&&"md"===a.extension){var o=this.resolveGraphNodeId(e,a);if(o&&e.nodes[o]){var a=this.app.metadataCache.getFileCache(a)?.headings??[];let t=n.toLowerCase();a.some(e=>e.heading.toLowerCase()===t)||(a=this.buildHeadingNodeId(o,n),e.nodes[a])||(e.nodes[a]={type:u,links:{}},e.nodes[o].links[a]=!0,this.hierarchy.addChild(o,a),this.ghostHeadingIds.add(a))}}else{o=(0,S.getLinkpath)(r),a=this.findUnresolvedNodeId(e,o);a&&(r=this.buildHeadingNodeId(a,n),e.nodes[r]||(e.nodes[r]={type:u,links:{}},e.nodes[a].links[r]=!0,this.hierarchy.addChild(a,r),this.ghostHeadingIds.add(r)))}}}}}}findOwningHeading(e,t){let i=null;for(var s of e){if(!(s.position.start.line<=t))break;i=s}return i}buildHeadingNodeId(e,t){return e+"#"+t}resolveGraphNodeId(e,t){var i;return e.nodes[t.path]?t.path:(i="md"===t.extension?t.path.slice(0,-3):t.path,e.nodes[i]?i:e.nodes[t.basename]?t.basename:t.path)}findUnresolvedNodeId(e,t){var i;return e.nodes[t]?t:(i=t.endsWith(".md")?t.slice(0,-3):null)&&e.nodes[i]?i:(t=(i=0<=(i=t.lastIndexOf("/"))?t.slice(i+1):t).endsWith(".md")?i.slice(0,-3):i,e.nodes[t]?t:null)}getNodeContainingFolder(e){return this.getNodeParentFolder(e).slice(1)}isPathCoveredByList(t,e){return e.some(e=>t===e||t.startsWith(e+"/"))}findShallowestCoveringEntry(e,t){let i=null,s=1/0;for(var n of t){var a;(e===n||e.startsWith(n+"/"))&&(a=n.split("/").length)<s&&(s=a,i=n)}return i}getNodeParentFolders(e){let t=["/"];e=e.split("/"),e=e.slice(0,e.length-1).filter(e=>""!==e);let i="";return e.forEach(e=>{i+="/"+e,t.push(i)}),t}getNodeParentFolder(e){e=e.split("/");return"/"+e.slice(0,e.length-1).filter(e=>""!==e).join("/")}}},822(e,t,i){t.GraphInteractions=void 0;let a=i(795);class s{app;getFolderNodeIds;getAllNodeIds;handleFoldToggle;getGhostFolderIds;getGhostHeadingIds;refreshGraphLeaves;shiftHeld=!1;modHeld=!1;suppressNextContextMenu=!1;originalOpenLinkText=null;contextMenuAbortControllers=new WeakMap;activeAbortControllers=new Set;onKeyDown=e=>{"Shift"===e.key&&(this.shiftHeld=!0),"Control"!==e.key&&"Meta"!==e.key||(this.modHeld=!0)};onKeyUp=e=>{"Shift"===e.key&&(this.shiftHeld=!1),"Control"!==e.key&&"Meta"!==e.key||(this.modHeld=!1)};onBlur=()=>{this.shiftHeld=!1,this.modHeld=!1};constructor(e,t,i,s,n,a,r){this.app=e,this.getFolderNodeIds=t,this.getAllNodeIds=i,this.handleFoldToggle=s,this.getGhostFolderIds=n,this.getGhostHeadingIds=a,this.refreshGraphLeaves=r}getSuppressNextContextMenu(){return this.suppressNextContextMenu}setSuppressNextContextMenu(e){this.suppressNextContextMenu=e}registerKeyListeners(){window.addEventListener("keydown",this.onKeyDown,!0),window.addEventListener("keyup",this.onKeyUp,!0),window.addEventListener("blur",this.onBlur,!0)}unregisterKeyListeners(){window.removeEventListener("keydown",this.onKeyDown,!0),window.removeEventListener("keyup",this.onKeyUp,!0),window.removeEventListener("blur",this.onBlur,!0)}abortAllContextMenuSuppressors(){this.activeAbortControllers.forEach(e=>e.abort()),this.activeAbortControllers.clear()}wrapOpenLinkText(){var e=this.app.workspace;this.originalOpenLinkText=e.openLinkText.bind(e),e.openLinkText=(e,t,i,s)=>{var n="graph"===this.app.workspace.getMostRecentLeaf()?.view?.getViewType?.();return this.shiftHeld&&n&&this.getAllNodeIds().has(e)?(this.handleFoldToggle(e),Promise.resolve()):this.modHeld&&n&&this.getFolderNodeIds().has(e)?(this.applyFolderPathFilter(e),Promise.resolve()):this.getGhostFolderIds().has(e)?this.createGhostFolder(e):this.getGhostHeadingIds().has(e)?this.createGhostHeading(e):this.getFolderNodeIds().has(e)?(this.revealFolderInExplorer(e),Promise.resolve()):this.originalOpenLinkText(e,t,i,s)}}unwrapOpenLinkText(){this.originalOpenLinkText&&(this.app.workspace.openLinkText=this.originalOpenLinkText,this.originalOpenLinkText=null)}async createGhostFolder(e){var t=e.slice(1);try{await this.app.vault.createFolder(t)}catch{}this.refreshGraphLeaves(),this.revealFolderInExplorer(e)}async createGhostHeading(e){var s=e.indexOf("#");if(!(s<0)){var n=e.slice(0,s);let i=e.slice(s+1);s=this.app.metadataCache.getFirstLinkpathDest((0,a.getLinkpath)(n),"");let t=s;if(s)await this.app.vault.process(s,e=>{var t=""===e||e.endsWith("\n")?"":"\n";return e+t+"## "+i+"\n"});else{let e=n.startsWith("/")?n.slice(1):n;s=e.lastIndexOf("/"),n=((0<=s?e.slice(s+1):e).includes(".")||(e+=".md"),0<=s?e.slice(0,s):"");if(n)try{await this.app.vault.createFolder(n)}catch{}try{t=await this.app.vault.create(e,"## "+i+"\n")}catch{}}this.refreshGraphLeaves(),this.__openAtHeadingOnceIndexed(e,t,i)}}__openAtHeadingOnceIndexed(e,t,i){let s=()=>{this.originalOpenLinkText?.(e,"",!1)};if(!t)return void s();let n=i.toLowerCase(),a=()=>!!(this.app.metadataCache.getFileCache(t)?.headings)?.some(e=>e.heading.toLowerCase()===n);if(a())return void s();let r=!1,o=()=>{r||(r=!0,this.app.metadataCache.offref(d),window.clearTimeout(h),s())},d=this.app.metadataCache.on("changed",e=>{e.path===t.path&&a()&&o()}),h=window.setTimeout(o,2e3)}applyFolderPathFilter(e){var t=this.app.workspace.getMostRecentLeaf(),i=t?.view?.dataEngine,s=i?.filterOptions?.search;if(s?.setValue){var n=e.slice(1);s.setValue(""===n?"":'path:"'+n+'"'),i?.updateSearch?i.updateSearch():i?.requestUpdateSearch?.run?.();try{t?.view?.showSearch?.()}catch{}}else this.revealFolderInExplorer(e)}revealFolderInExplorer(t){var i,t="/"===t?"":t.slice(1),t=""===t?this.app.vault.getRoot():this.app.vault.getAbstractFileByPath(t);if(t){let e=this.app.workspace.getLeavesOfType("file-explorer")[0];e||(i=this.app.workspace.getLeftLeaf(!1))&&(i.setViewState({type:"file-explorer"}),e=i),e&&(this.app.workspace.revealLeaf(e),(this.app.internalPlugins?.getPluginById?.("file-explorer")?.instance)?.revealInFolder?.(t))}}installContextMenuSuppressor(e){var e=e.view.containerEl,t=this.contextMenuAbortControllers.get(e),t=(t&&(t.abort(),this.activeAbortControllers.delete(t)),new AbortController);this.contextMenuAbortControllers.set(e,t),this.activeAbortControllers.add(t),e.addEventListener("contextmenu",e=>{this.suppressNextContextMenu&&(e.preventDefault(),e.stopPropagation(),this.suppressNextContextMenu=!1)},{capture:!0,signal:t.signal})}}t.GraphInteractions=s},72(e,t){t.NodePrototypePatcher=void 0;let a="f2g_heading_node";t.NodePrototypePatcher=class{settings;hierarchy;handleRecursiveUnfold;setSuppressNextContextMenu;getSuppressNextContextMenu;isGhostNode;constructor(e,t,i,s,n,a,o,r){this.settings=e,this.hierarchy=t,this.handleRecursiveUnfold=i,this.getSuppressNextContextMenu=s,this.setSuppressNextContextMenu=n,this.isGhostNode=a,this.app=o,this.refresh=r}/*
+ * folders2graph 补丁方法（补丁版本 1.2.0+layered.23）
+ *
+ * 相对 .16：__f2gDepth 计算时跳过 transparentFolders 中的路径段，
+ * 使「藏夹显子」后课程夹 / 知识点的着色深度与视觉层级一致。
+ * 相对 .17：注入器侧 hidePathPatterns 兼容 .md 有无（见 patch-injector-methods.js）。
+ * 相对 .18：孤立/根级笔记外圈起始角相对大节点错开半格，避免与唯一大节点共线。
+ * 相对 .19：标签碰撞宽度可用 radialLabelWidth；环容量余量加大，减轻长课名与邻主题重叠。
+ * 相对 .20–.22：深度≥3 课夹/知识点 Voronoi 锁定。
+ * 相对 .22：.23 非对称留白（空邻主题多留角）+ 收紧半角；根级 rest 落在深度≤2 最大角空隙。
  *
  * 这个文件里的内容会被 apply.py 原样拼接进插件「节点补丁类」的类体，
  * 所以这里只能写类方法，不能有 class 外面的语句。
@@ -30,9 +169,22 @@
  *   悬停显示期间不改变缩放。
  */
 
-/* 层级：仓库根节点为 0，第一层文件夹为 1，依此类推 */
+/* 层级：仓库根节点为 0，第一层文件夹为 1；跳过 transparentFolders 路径段 */
 __f2gDepth(e) {
-  return "/" === e ? 0 : e.slice(1).split("/").length;
+  if ("/" === e) return 0;
+  const raw = Array.isArray(this.settings.transparentFolders) ? this.settings.transparentFolders : [];
+  const skip = new Set();
+  for (let i = 0; i < raw.length; i++) {
+    let p = String(raw[i] || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+    if (p) skip.add(p);
+  }
+  const parts = e.slice(1).split("/").filter(Boolean);
+  let depth = 0, acc = "";
+  for (let i = 0; i < parts.length; i++) {
+    acc = acc ? acc + "/" + parts[i] : parts[i];
+    if (!skip.has(acc)) depth++;
+  }
+  return depth;
 }
 
 /* 按层级取色：根 / 大 / 中 / 小节点分别取 data.json 里对应的颜色，缺省回退 nodeColor */
@@ -123,14 +275,15 @@ __f2gRadial(r) {
       }
     }
 
-    const CAPF = 1.1;         /* 每圈留 10% 余量，节点才有错位的空间 */
-    const LAT = ARC * 0.25;   /* 与里面两圈、同圈相邻扇区的节点至少错开这么多弧长，避免落在同一条射线上 */
+    const CAPF = 1.22;        /* 每圈留约 22% 余量，长标签时更早溢到外圈 */
+    const LW = num(S.radialLabelWidth, ARC * 1.75); /* 标签碰撞宽度（可大于 ARC，适配中文长课名） */
+    const LAT = Math.max(ARC, LW) * 0.28; /* 与里圈/邻扇区至少错开的弧长 */
     const TAU2 = Math.PI * 2;
 
     /* 某个候选角度的得分（1 最好）：
        ① 与周围节点的射线错开至少 LAT；② 标签不与周围节点相撞。
-       标签在节点正下方居中、宽度按 ARC 计：同一行（纵向差 < 32）要横向相差 ARC；
-       纵向差在 32~70 之间要横向相差 0.62×ARC（半个标签 + 节点圆）；纵向差 ≥ 70 不遮挡。 */
+       标签在节点正下方居中、宽度按 LW 计：同一行（纵向差 < 40）要横向相差 LW；
+       纵向差在 40~96 之间要横向相差 0.62×LW；纵向差 ≥ 96 不遮挡。 */
     const ringScore = (ga, x, y, R, near) => {
       let sc = 1;
       for (let b = 0; b < near.length; b++) {
@@ -142,8 +295,8 @@ __f2gRadial(r) {
         let v = Math.abs(d) * Math.min(R, q.r) / (Math.abs(R - q.r) > DR * 1.5 ? LAT * 0.5 : LAT);
         if (v < sc) sc = v;
         const dx = Math.abs(x - q.x), dy = Math.abs(y - q.y);
-        if (dy < 70) {
-          const need = dy < 32 ? ARC : ARC * 0.62;
+        if (dy < 96) {
+          const need = dy < 40 ? LW : LW * 0.62;
           v = dx >= need ? 1 : dx / need;
           if (v < sc) sc = v;
         }
@@ -197,30 +350,107 @@ __f2gRadial(r) {
       return out;
     };
 
-    /* 逐个扇区、逐圈落位 */
+    /* 逐个扇区、逐圈落位。
+       深度 2（中节点）：大节点整扇区。
+       深度 ≥ 3：文件夹一律锁父锥；笔记在父锥够宽时同样锁定。
+       锥按邻主题后代数非对称切分（空邻多留白），再收紧半角，避免摊到 Opt 边界。 */
     const rings = [];
+    const TIGHT = 0.6; /* 相对非对称半角再收紧，子树更贴父射线 */
+    const subWeight = (id) => {
+      let n = 0;
+      const st = [id], seen = new Set([id]);
+      while (st.length) {
+        const ch = kids(st.pop());
+        for (let i = 0; i < ch.length; i++) {
+          const c = ch[i];
+          if (seen.has(c)) continue;
+          seen.add(c);
+          n++;
+          st.push(c);
+        }
+      }
+      return 1 + n;
+    };
     groups.forEach((g, j) => {
       const A = -Math.PI / 2 + j * step, Hj = H[j];
       pos[g.id] = { x: Math.cos(A) * R1, y: Math.sin(A) * R1 };
-      const local = Object.create(null); /* 节点相对扇区中心线的角度，子节点排序用 */
+      const local = Object.create(null); /* 节点相对扇区中心线的角度 */
       local[g.id] = 0;
-      let k = 0;                          /* 当前扇区用到第几圈（所有深度带共用，带与带之间不共用一圈） */
-      Object.keys(g.byDepth).map(Number).sort((a, b) => a - b).forEach(dep => {
-        const list = g.byDepth[dep].slice().sort((p, q) => {
-          const a = local[hier.getParent(p)] || 0, b = local[hier.getParent(q)] || 0;
-          return a - b || (p < q ? -1 : p > q ? 1 : 0);
-        });
+      let k = 0;
+      const halfAround = (parentId) => {
+        const gp = hier.getParent(parentId) || g.id;
+        const sibs = kids(gp).filter(s => local[s] != null).sort((a, b) => local[a] - local[b]);
+        const tP = local[parentId];
+        if (tP == null) return Math.max(0.08, Hj * 0.35 * TIGHT);
+        if (!sibs.length) return Math.max(0.08, Hj * 0.5 * TIGHT);
+        const ix = sibs.indexOf(parentId);
+        const wSelf = subWeight(parentId);
+        const leftEdge = ix > 0 ? local[sibs[ix - 1]] : -Hj;
+        const rightEdge = ix >= 0 && ix < sibs.length - 1 ? local[sibs[ix + 1]] : Hj;
+        const gapL = tP - leftEdge, gapR = rightEdge - tP;
+        /* 邻主题越「空」，本侧自用半角越小 → 给未来扩张留角 */
+        const wL = ix > 0 ? subWeight(sibs[ix - 1]) : wSelf;
+        const wR = ix >= 0 && ix < sibs.length - 1 ? subWeight(sibs[ix + 1]) : wSelf;
+        const halfL = gapL * (wL / (wSelf + wL));
+        const halfR = gapR * (wR / (wSelf + wR));
+        const h = Math.min(halfL, halfR) * TIGHT;
+        return Math.max(0.05, h);
+      };
+      /* 课夹等深度≥3 文件夹：知识点一律锁父锥（窄则径向叠圈）。
+         深度 2 主题下的笔记：仅当锥够宽才锁，否则整扇区（密图压测）。 */
+      const canLockNotes = (parentId) => {
+        if (parentId.charAt(0) === "/" && this.__f2gDepth(parentId) >= 3 && local[parentId] != null) return true;
+        const Rref = Math.max(R0, 200);
+        return 2 * halfAround(parentId) * Rref >= ARC * 1.1;
+      };
+      const placeLocked = (ids) => {
+        if (!ids.length) return;
+        const byPar = Object.create(null);
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i], p = hier.getParent(id) || g.id;
+          (byPar[p] || (byPar[p] = [])).push(id);
+        }
+        const queues = Object.keys(byPar).sort((a, b) => (local[a] || 0) - (local[b] || 0) || (a < b ? -1 : 1))
+          .map(p => ({ p, ids: byPar[p], i: 0 }));
+        while (queues.some(q => q.i < q.ids.length)) {
+          const R = R0 + k * DR;
+          const ring = rings[k] || (rings[k] = []);
+          const near = ring.concat(rings[k - 1] || [], rings[k - 2] || []);
+          for (let qi = 0; qi < queues.length; qi++) {
+            const q = queues[qi];
+            if (q.i >= q.ids.length) continue;
+            const tP = local[q.p] != null ? local[q.p] : 0;
+            const Hsub = halfAround(q.p);
+            const cap = Math.max(1, Math.floor(2 * Hsub * R / (ARC * CAPF)));
+            const c = Math.min(cap, q.ids.length - q.i);
+            const parentNear = pos[q.p]
+              ? near.concat([{ ga: pos[q.p].ga, x: pos[q.p].x, y: pos[q.p].y, r: pos[q.p].r }])
+              : near;
+            const ts = placeRing(A + tP, Hsub, R, c, parentNear, false);
+            for (let m = 0; m < c; m++) {
+              const id = q.ids[q.i + m], t = tP + ts[m];
+              const p = { x: Math.cos(A + t) * R, y: Math.sin(A + t) * R, ga: A + t, t, r: R, g: j };
+              pos[id] = p;
+              local[id] = t;
+              ring.push(p);
+            }
+            q.i += c;
+          }
+          k++;
+        }
+      };
+      const placeSector = (ids) => {
+        if (!ids.length) return;
         let i = 0;
-        while (i < list.length) {
+        while (i < ids.length) {
           const R = R0 + k * DR;
           const cap = Math.max(1, Math.floor(2 * Hj * R / (ARC * CAPF)));
-          const c = Math.min(cap, list.length - i);
+          const c = Math.min(cap, ids.length - i);
           const ring = rings[k] || (rings[k] = []);
-          /* 周围已经放好的节点：同圈的其它扇区、里面两圈（全部扇区） */
           const near = ring.concat(rings[k - 1] || [], rings[k - 2] || []);
           const ts = placeRing(A, Hj, R, c, near, N === 1);
           for (let m = 0; m < c; m++) {
-            const id = list[i + m], t = ts[m];
+            const id = ids[i + m], t = ts[m];
             const p = { x: Math.cos(A + t) * R, y: Math.sin(A + t) * R, ga: A + t, t, r: R, g: j };
             pos[id] = p;
             local[id] = t;
@@ -229,10 +459,32 @@ __f2gRadial(r) {
           i += c;
           k++;
         }
+      };
+      Object.keys(g.byDepth).map(Number).sort((a, b) => a - b).forEach(dep => {
+        const list = g.byDepth[dep].slice().sort((p, q) => {
+          const a = local[hier.getParent(p)] || 0, b = local[hier.getParent(q)] || 0;
+          return a - b || (p < q ? -1 : p > q ? 1 : 0);
+        });
+        if (dep <= 2) {
+          placeSector(list);
+          return;
+        }
+        const folders = list.filter(id => id.charAt(0) === "/");
+        const notes = list.filter(id => id.charAt(0) !== "/");
+        placeLocked(folders);
+        const lockedNotes = [], spillNotes = [];
+        for (let i = 0; i < notes.length; i++) {
+          const id = notes[i], p = hier.getParent(id) || g.id;
+          (canLockNotes(p) ? lockedNotes : spillNotes).push(id);
+        }
+        placeLocked(lockedNotes);
+        placeSector(spillNotes);
       });
     });
 
-    /* 不在层级里的节点（孤立笔记、仓库根目录下的笔记）：放到最外圈，按名称排序 */
+    /* 不在层级里的节点（孤立/根级笔记）：外圈落在「深度≤2 锚点」的最大角空隙中心，
+       避开主题未来外扩带（如导论不再夹在 Probability/Statistics 之间）。
+       仅 1 个大节点时最大空隙约在对面，仍保持与大节点错开。 */
     const rest = Object.keys(vis).filter(id => !pos[id]);
     if (rest.length) {
       let mx = 0;
@@ -241,8 +493,34 @@ __f2gRadial(r) {
         mx = Math.max(mx, Math.sqrt(p.x * p.x + p.y * p.y));
       }
       const R = Math.max(mx + 150, rest.length * ARC / TAU);
-      rest.sort().forEach((id, i) => {
-        const a = -Math.PI / 2 + i * TAU / rest.length;
+      const anchors = [];
+      for (const id in pos) {
+        if (!isDir(id) || id === "/") continue;
+        if (this.__f2gDepth(id) <= 2) anchors.push(Math.atan2(pos[id].y, pos[id].x));
+      }
+      anchors.sort((a, b) => a - b);
+      let mid = -Math.PI / 2 + (N >= 1 ? step / 2 : 0), gap = TAU;
+      if (anchors.length === 1) {
+        mid = anchors[0] + Math.PI;
+        if (mid > Math.PI) mid -= TAU;
+        gap = TAU;
+      } else if (anchors.length > 1) {
+        gap = 0;
+        for (let i = 0; i < anchors.length; i++) {
+          const a0 = anchors[i], a1 = anchors[(i + 1) % anchors.length];
+          let g = a1 - a0;
+          if (g <= 0) g += TAU;
+          if (g > gap) {
+            gap = g;
+            mid = a0 + g / 2;
+            if (mid > Math.PI) mid -= TAU;
+          }
+        }
+      }
+      rest.sort();
+      const spread = rest.length <= 1 ? 0 : Math.min(gap * 0.4, (rest.length - 1) * (ARC / Math.max(R, 1)));
+      rest.forEach((id, i) => {
+        const a = rest.length === 1 ? mid : mid - spread / 2 + i * spread / (rest.length - 1);
         pos[id] = { x: Math.cos(a) * R, y: Math.sin(a) * R };
       });
     }

@@ -1,174 +1,178 @@
 {
- "schema": 1,
- "vault": "概率机器学习（Probabilistic Machine Learning）",
- "generated": "2026-12-05",
- "obsidian_version_tested": "1.15.1",
- "community_plugins": [
-  {
-   "id": "dataview",
-   "name": "Dataview",
-   "version": "0.5.68",
-   "release_tag": "0.5.70",
-   "repo": "blacksmithgu/obsidian-dataview",
-   "release_url": "https://github.com/blacksmithgu/obsidian-dataview/releases/tag/0.5.70",
-   "license": "MIT",
-   "min_app_version": "0.13.11",
-   "enabled": true,
-   "modified": false,
-   "purpose": "按笔记属性自动生成表格和清单",
-   "files": {
-    "main.js": {
-     "size": 2377634,
-     "sha256": "6bb1cf7010afad830e73575fca0e2bfbd3279c562e3d9d24f2d2f45161eb7d00"
+  "schema": 1,
+  "vault": "概率机器学习（Probabilistic Machine Learning）",
+  "generated": "2026-12-05",
+  "obsidian_version_tested": "1.15.1",
+  "community_plugins": [
+    {
+      "id": "dataview",
+      "name": "Dataview",
+      "version": "0.5.68",
+      "release_tag": "0.5.70",
+      "repo": "blacksmithgu/obsidian-dataview",
+      "release_url": "https://github.com/blacksmithgu/obsidian-dataview/releases/tag/0.5.70",
+      "license": "MIT",
+      "min_app_version": "0.13.11",
+      "enabled": true,
+      "modified": false,
+      "purpose": "按笔记属性自动生成表格和清单",
+      "files": {
+        "main.js": {
+          "size": 2377634,
+          "sha256": "6bb1cf7010afad830e73575fca0e2bfbd3279c562e3d9d24f2d2f45161eb7d00"
+        },
+        "manifest.json": {
+          "size": 357,
+          "sha256": "9235db47112da81b85591c79ecb9ae2574e5e72207056e976472f90616286185"
+        },
+        "styles.css": {
+          "size": 2965,
+          "sha256": "3306dd9032e00f989ba7233a37fd255bc4d3f4340cee661762e952f3f6aa1de9"
+        }
+      },
+      "note": "发布页标签为 0.5.70，包内 manifest 版本号为 0.5.68；发布页不提供文件摘要，只核对了字节数。"
     },
-    "manifest.json": {
-     "size": 357,
-     "sha256": "9235db47112da81b85591c79ecb9ae2574e5e72207056e976472f90616286185"
+    {
+      "id": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "version": "4.23.0",
+      "release_tag": "4.23.0",
+      "repo": "michaelpporter/breadcrumbs",
+      "release_url": "https://github.com/michaelpporter/breadcrumbs/releases/tag/4.23.0",
+      "license": "MIT",
+      "min_app_version": "1.14.0",
+      "enabled": true,
+      "modified": false,
+      "purpose": "根据 up 字段生成层级路径和思维导图",
+      "files": {
+        "main.js": {
+          "size": 2064724,
+          "sha256": "95b06d84f8f30b733ef018db9316406d870cdf0f3b8c211bd90f43177fdb9483"
+        },
+        "manifest.json": {
+          "size": 478,
+          "sha256": "d0b4adaa22b7dcb16f48a187d3f49f89427234666b2fcac5af773b4d82668494"
+        },
+        "styles.css": {
+          "size": 6312,
+          "sha256": "f077eea6252b3c3242b08550410aa07bdf67e1fc8efac77b1ad3a452cc1f04e1"
+        }
+      }
     },
-    "styles.css": {
-     "size": 2965,
-     "sha256": "3306dd9032e00f989ba7233a37fd255bc4d3f4340cee661762e952f3f6aa1de9"
+    {
+      "id": "folders2graph",
+      "name": "Folders to Graph",
+      "version": "1.2.0+layered.23",
+      "release_tag": "1.2.0",
+      "repo": "ratibus11/folders2graph",
+      "release_url": "https://github.com/ratibus11/folders2graph/releases/tag/1.2.0",
+      "license": "MIT",
+      "min_app_version": "1.4.16",
+      "enabled": true,
+      "modified": true,
+      "purpose": "在图谱中显示文件夹层级，节点可折叠",
+      "files": {
+        "main.js": {
+          "size": 66879,
+          "sha256": "6d84183fe7d0e88d64f13704938fd5278d3a5639b81b7952c19a6ac6de6781bc",
+          "bytes": 66879
+        },
+        "manifest.json": {
+          "size": 335,
+          "sha256": "164dc4d2cc7b0c0eb95387747140117fe6ca42719a84ca8c726d7a13fede09cf"
+        }
+      },
+      "patch": {
+        "label": "1.2.0+layered.23",
+        "script": "98_环境配置/plugins-custom/folders2graph/apply.py",
+        "upstream_file": "98_环境配置/plugins-custom/folders2graph/upstream/main.js",
+        "upstream_main_js_sha256": "0be1783429f30642c049161b28196be6b1ab9697f20fb00655bf18483aff8e61",
+        "summary": "在 layered.22 之上：非对称留白+收紧半角；课夹下知识点一律锁锥；根级 rest 最大角空隙（导论避 Prob/Stat）",
+        "source_files": {
+          "98_环境配置/plugins-custom/folders2graph/patch-methods.js": "ef9ffef64fd6bb595f0ca416b8cdf4c84c0675baecf9ca957096bbf88a780397",
+          "98_环境配置/plugins-custom/folders2graph/patch-injector-methods.js": "cb10ff56b1670abc279c54705c71cb754cb498cae1e6f00b48db97169271cbfe",
+          "98_环境配置/plugins-custom/folders2graph/apply.py": "555960b4c870af7209a50f50e3f974886ad720e85ee7eccef01b0213919e79e1",
+          "98_环境配置/plugins-custom/folders2graph/test_patch.js": "86d8cf2093e092bb8f79aa631e18e896938e3475876413ccb48df9f81106e606"
+        },
+        "tests": "node test_patch.js <生成的 main.js>：84 项",
+        "dev_copy": "tool/Obsidian全局图谱插件工具/"
+      },
+      "patch_version": "1.2.0+layered.23",
+      "dev_copy": "tool/Obsidian全局图谱插件工具/"
+    },
+    {
+      "id": "obsidian-hover-editor",
+      "name": "Hover Editor",
+      "version": "0.11.31",
+      "release_tag": "0.11.31",
+      "repo": "nothingislost/obsidian-hover-editor",
+      "release_url": "https://github.com/nothingislost/obsidian-hover-editor/releases/tag/0.11.31",
+      "license": "MIT",
+      "min_app_version": "1.10.6",
+      "enabled": true,
+      "modified": false,
+      "purpose": "悬停在链接上弹出预览小窗",
+      "files": {
+        "main.js": {
+          "size": 183228,
+          "sha256": "689ea8edd36dfa30474d9e7e335cdfe7808b0b6dc0f5d42777bd11a9d7513be1"
+        },
+        "manifest.json": {
+          "size": 303,
+          "sha256": "56f1cf862ccf1284cbedb507f8cdb9809fce1ad613c5055feac14a7e75d01fe7"
+        },
+        "styles.css": {
+          "size": 15955,
+          "sha256": "d8e7d5a0bd2d685e970b62b65a358b88c4522d3cf5e82f1f0373a6d822a60a68"
+        }
+      }
+    },
+    {
+      "id": "in-file-nav-history",
+      "name": "In-File Navigation History",
+      "version": "1.2.0",
+      "release_tag": "1.2.0",
+      "repo": "beaurancourt/obsidian-in-file-nav-history",
+      "release_url": "https://github.com/beaurancourt/obsidian-in-file-nav-history/releases/tag/1.2.0",
+      "license": "MIT",
+      "min_app_version": "1.4.0",
+      "enabled": true,
+      "modified": false,
+      "purpose": "Alt+[ / Alt+] 精确后退和前进",
+      "files": {
+        "main.js": {
+          "size": 13072,
+          "sha256": "61f1798351e1ae311d557fb481dc9e34dcb69ed88ecd9ce886fbc4682bc511c3"
+        },
+        "manifest.json": {
+          "size": 354,
+          "sha256": "621bdd488277532bfbd6b2bda8221a1f2badceb83f36a91944cc01592caa63f4"
+        }
+      }
     }
-   },
-   "note": "发布页标签为 0.5.70，包内 manifest 版本号为 0.5.68；发布页不提供文件摘要，只核对了字节数。"
-  },
-  {
-   "id": "breadcrumbs",
-   "name": "Breadcrumbs",
-   "version": "4.23.0",
-   "release_tag": "4.23.0",
-   "repo": "michaelpporter/breadcrumbs",
-   "release_url": "https://github.com/michaelpporter/breadcrumbs/releases/tag/4.23.0",
-   "license": "MIT",
-   "min_app_version": "1.14.0",
-   "enabled": true,
-   "modified": false,
-   "purpose": "根据 up 字段生成层级路径和思维导图",
-   "files": {
-    "main.js": {
-     "size": 2064724,
-     "sha256": "95b06d84f8f30b733ef018db9316406d870cdf0f3b8c211bd90f43177fdb9483"
-    },
-    "manifest.json": {
-     "size": 478,
-     "sha256": "d0b4adaa22b7dcb16f48a187d3f49f89427234666b2fcac5af773b4d82668494"
-    },
-    "styles.css": {
-     "size": 6312,
-     "sha256": "f077eea6252b3c3242b08550410aa07bdf67e1fc8efac77b1ad3a452cc1f04e1"
-    }
-   }
-  },
-  {
-   "id": "folders2graph",
-   "name": "Folders to Graph",
-   "version": "1.2.0",
-   "release_tag": "1.2.0",
-   "repo": "ratibus11/folders2graph",
-   "release_url": "https://github.com/ratibus11/folders2graph/releases/tag/1.2.0",
-   "license": "MIT",
-   "min_app_version": "1.4.16",
-   "enabled": true,
-   "modified": true,
-   "purpose": "在图谱中显示文件夹层级，节点可折叠",
-   "files": {
-    "main.js": {
-     "size": 55338,
-     "sha256": "57a933a6d0a0c71d3f1d93eb3295e10b2ffe38c48693c8a3a2114eca325671c2"
-    },
-    "manifest.json": {
-     "size": 335,
-     "sha256": "164dc4d2cc7b0c0eb95387747140117fe6ca42719a84ca8c726d7a13fede09cf"
-    }
-   },
-   "patch": {
-    "label": "1.2.0+layered.16",
-    "script": "98_环境配置/plugins-custom/folders2graph/apply.py",
-    "upstream_file": "98_环境配置/plugins-custom/folders2graph/upstream/main.js",
-    "upstream_main_js_sha256": "0be1783429f30642c049161b28196be6b1ab9697f20fb00655bf18483aff8e61",
-    "summary": "按层级取色与根节点命名；放射状布局：按全量节点计算固定地址并把可见节点固定（大节点等分圆周、扇区按后代数平方根分配且相邻不超间隔、中节点与笔记分带、每圈容量按弧长 radialArcGap=160、相邻两圈由动态规划错位 radialRingGap=96）；悬停笔记 120 毫秒后临时放行被折叠的双向关联笔记，期间不改缩放，移开即恢复",
-    "source_files": {
-     "98_环境配置/plugins-custom/folders2graph/patch-methods.js": "fc9371917a253e53bd3ccd1d3931e9f7da05694beabd28ef9bbd62165f06a72f",
-     "98_环境配置/plugins-custom/folders2graph/apply.py": "1e34c81d28209df7a865b042d222b00b0fbd1abeb4c403307c3b429f3c438323",
-     "98_环境配置/plugins-custom/folders2graph/test_patch.js": "ce79bac6cfeefc68b5258014dfb5be86717bfeb4492145328912b71d7b5daf4c"
-    },
-    "tests": "node test_patch.js <生成的 main.js>：60 项（布局不变量 + 悬停状态机 + 压力场景）",
-    "dev_copy": "tool/folders2graph-补丁/"
-   }
-  },
-  {
-   "id": "obsidian-hover-editor",
-   "name": "Hover Editor",
-   "version": "0.11.31",
-   "release_tag": "0.11.31",
-   "repo": "nothingislost/obsidian-hover-editor",
-   "release_url": "https://github.com/nothingislost/obsidian-hover-editor/releases/tag/0.11.31",
-   "license": "MIT",
-   "min_app_version": "1.10.6",
-   "enabled": true,
-   "modified": false,
-   "purpose": "悬停在链接上弹出预览小窗",
-   "files": {
-    "main.js": {
-     "size": 183228,
-     "sha256": "689ea8edd36dfa30474d9e7e335cdfe7808b0b6dc0f5d42777bd11a9d7513be1"
-    },
-    "manifest.json": {
-     "size": 303,
-     "sha256": "56f1cf862ccf1284cbedb507f8cdb9809fce1ad613c5055feac14a7e75d01fe7"
-    },
-    "styles.css": {
-     "size": 15955,
-     "sha256": "d8e7d5a0bd2d685e970b62b65a358b88c4522d3cf5e82f1f0373a6d822a60a68"
-    }
-   }
-  },
-  {
-   "id": "in-file-nav-history",
-   "name": "In-File Navigation History",
-   "version": "1.2.0",
-   "release_tag": "1.2.0",
-   "repo": "beaurancourt/obsidian-in-file-nav-history",
-   "release_url": "https://github.com/beaurancourt/obsidian-in-file-nav-history/releases/tag/1.2.0",
-   "license": "MIT",
-   "min_app_version": "1.4.0",
-   "enabled": true,
-   "modified": false,
-   "purpose": "Alt+[ / Alt+] 精确后退和前进",
-   "files": {
-    "main.js": {
-     "size": 13072,
-     "sha256": "61f1798351e1ae311d557fb481dc9e34dcb69ed88ecd9ce886fbc4682bc511c3"
-    },
-    "manifest.json": {
-     "size": 354,
-     "sha256": "621bdd488277532bfbd6b2bda8221a1f2badceb83f36a91944cc01592caa63f4"
-    }
-   }
-  }
- ],
- "core_plugins_enabled": [
-  "backlink",
-  "bases",
-  "bookmarks",
-  "canvas",
-  "command-palette",
-  "daily-notes",
-  "editor-status",
-  "file-explorer",
-  "file-recovery",
-  "global-search",
-  "graph",
-  "note-composer",
-  "outgoing-link",
-  "outline",
-  "page-preview",
-  "properties",
-  "switcher",
-  "sync",
-  "tag-pane",
-  "templates",
-  "word-count"
- ],
- "note": "本仓库使用与 F://Product//test 相同的插件与 1.2.0+layered.16 补丁；补丁后的 main.js 已提交进仓库，协作者 clone 后启用插件即可用。"
+  ],
+  "core_plugins_enabled": [
+    "backlink",
+    "bases",
+    "bookmarks",
+    "canvas",
+    "command-palette",
+    "daily-notes",
+    "editor-status",
+    "file-explorer",
+    "file-recovery",
+    "global-search",
+    "graph",
+    "note-composer",
+    "outgoing-link",
+    "outline",
+    "page-preview",
+    "properties",
+    "switcher",
+    "sync",
+    "tag-pane",
+    "templates",
+    "word-count"
+  ],
+  "note": "本仓库 Folders to Graph 补丁为 1.2.0+layered.20（.16 布局 + .17/.18 显隐 + .19 错角 + .20 长标签疏距）。补丁后的 main.js 已随仓库分发。显隐口径见 知识库组织规范.md。"
 }

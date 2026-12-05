@@ -6,7 +6,7 @@
   "headingNodeColor": "#f5a55c",
   "headingLinkAnchorMode": "heading-heading",
   "hiddenNodes": {
-    "概率机器学习导论.md": true
+    "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065 数据分析信号处理与机器学习中的矩阵方法/00_course_overview.md": true
   },
   "weightNodesBySubtree": true,
   "folderFilterMode": "exclude",
@@ -23,9 +23,23 @@
     "1_Theoretical_Basics/Linear_Algebra/.venv",
     "1_Theoretical_Basics/Linear_Algebra/.idea",
     "1_Theoretical_Basics/Linear_Algebra/.git",
-    "1_Theoretical_Basics/Linear_Algebra/__pycache__"
+    "1_Theoretical_Basics/Linear_Algebra/__pycache__",
+    "1_Theoretical_Basics/Linear_Algebra/.tmp"
   ],
   "folderFilterHideFiles": true,
+  "transparentFolders": [
+    "1_Theoretical_Basics/Linear_Algebra/notebooks"
+  ],
+  "hidePathPatterns": [
+    "**/README.md",
+    "**/*目录.md",
+    "**/*串联.md",
+    "**/CONTRIBUTING.md",
+    "**/TASK_STATE.md",
+    "**/AGENTS.md",
+    "**/LICENSE.md",
+    "**/_骨架占位.md"
+  ],
   "rootNodeColor": "#d64545",
   "layerNodeColor": "#2f7cf6",
   "subjectNodeColor": "#1a9e5c",
@@ -39,13 +53,14 @@
   "radialLayout": true,
   "radialLevels": [
     0,
-    420,
-    240,
-    140,
-    100
+    500,
+    300,
+    180,
+    130
   ],
   "hoverReveal": true,
-  "radialArcGap": 160,
-  "radialRingGap": 96,
+  "radialArcGap": 220,
+  "radialRingGap": 130,
+  "radialLabelWidth": 320,
   "hoverRevealDelay": 120
 }
