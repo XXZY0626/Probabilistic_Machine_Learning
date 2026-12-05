@@ -1,20 +1,31 @@
 # ============================================================
-# Obsidian 个人状态：不进仓库（每人不同，进了会互相覆盖）
+# Obsidian「本机会话 / 视图状态」：不进仓库（每人一份，易含个人操作痕迹）
 # ============================================================
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+.obsidian/graph.json
 .obsidian/cache
+.obsidian/**/data-backup*.json
 .trash/
 *.workbench
 
+# 本机密钥与环境（兜底；具体工具另有约定）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+
 # ============================================================
-# 以下 Obsidian 配置必须提交，别人 clone 后才能开箱即用：
+# 以下 Obsidian「项目共享配置」仍提交，别人 clone 后才能开箱即用：
 #   .obsidian/app.json / appearance.json / community-plugins.json
-#   .obsidian/core-plugins.json / graph.json / hotkeys.json
+#   .obsidian/core-plugins.json / hotkeys.json
 #   .obsidian/templates.json / types.json
 #   .obsidian/plugins/*/main.js / manifest.json / styles.css
-#   .obsidian/plugins/folders2graph/data.json
-# 注意：不要在这里加入 .obsidian/plugins/ 或 .obsidian/ 的忽略规则，
+#   .obsidian/plugins/folders2graph/data.json（图谱业务参数，非本机路径）
+# 注意：不要忽略整个 .obsidian/ 或 .obsidian/plugins/，
 #       否则补丁插件无法随仓库分发（详见 98_环境配置/README.md）。
 # ============================================================
 
