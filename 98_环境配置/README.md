@@ -277,7 +277,7 @@ git commit -m "chore: 更新 Linear_Algebra 子模块"
 | --- | --- |
 | `Linear_Algebra/README.md` | 项目介绍：定位、目录框架含义、Obsidian / 插件使用、Jupyter 启动、许可 |
 | `Linear_Algebra/notebooks/README.md` | 课程指南：两门 MIT 课的视频链接、作业源文件位置、课程内容、学习一个知识点的步骤 |
-| `Linear_Algebra/notebooks/线性代数知识地图.md` | 知识点目录：知识点清单与跳转（md 用双链、ipynb 用相对链接），方便查询 |
+| `Linear_Algebra/notebooks/线性代数目录.md` | 知识点目录：知识点清单与跳转（md 用双链、ipynb 用相对链接），方便查询 |
 
 这三份都随 submodule 从上游仓库同步，**不要在本仓库里单独改**——要改就在 `XXZY0626/Linear_Algebra` 仓库改，再回本仓库更新指针。
 
