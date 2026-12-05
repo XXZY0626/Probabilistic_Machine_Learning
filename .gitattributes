@@ -1,0 +1,28 @@
+# 强制 LF，避免 Windows 上 core.autocrlf=true 把文件转成 CRLF。
+# 关键：插件 main.js 的 SHA-256 校验依赖字节完全一致，
+# 一旦 checkout 时被转成 CRLF，apply.py --check 就会 MISMATCH。
+
+# Obsidian 插件与配置（校验依赖字节）
+.obsidian/plugins/** text eol=lf
+.obsidian/*.json text eol=lf
+98_环境配置/plugins-custom/** text eol=lf
+tool/folders2graph-补丁/** text eol=lf
+98_环境配置/plugins.lock.json text eol=lf
+
+# 脚本与文档（统一换行，避免协作时整文件 diff）
+*.py text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.gitmodules text eol=lf
+.gitignore text eol=lf
+
+# 二进制文件不转换
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.ipynb -text
