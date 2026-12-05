@@ -7,7 +7,7 @@ md2github —— Typora Markdown → GitHub 兼容格式 检查 / 修复 / 验�
 ----
   python md2github.py check  <file.md> [--json]
   python md2github.py fix    <file.md> [--out <path>] [--dry-run] [--rules R01,R10]
-  python md2github.py verify <file.md> [--proxy http://127.0.0.1:7890] [--json]
+  python md2github.py verify <file.md> [--proxy http://127.0.0.1:PORT] [--json]
   python md2github.py rules
 
 说明

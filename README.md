@@ -58,8 +58,8 @@ git submodule update --init --recursive
 
 1. Obsidian「打开本地仓库文件夹」选中**本仓库根目录**。  
 2. 信任作者并启用社区插件（见 [98_环境配置/README.md](98_环境配置/README.md)）。  
-3. `Ctrl + G` 打开全局图谱：中心「概率机器学习」→ 蓝色分卷 → 绿色主题 → 课夹。  
-4. 不要点 Folders to Graph「更新」。补丁开发见 [`tool/Obsidian全局图谱插件工具/`](tool/Obsidian全局图谱插件工具/README.md)。
+3. `Ctrl + G` 打开全局图谱：中心「概率机器学习」→ 蓝色分卷 → 绿色主题 → 课夹（红/蓝/绿/橙由入库的 Folders to Graph 补丁 + `.obsidian/plugins/folders2graph/data.json` 决定；**不**依赖本机 `graph.json` 缩放）。  
+4. 不要点 Folders to Graph「更新」。补丁开发见 [`tool/Obsidian全局图谱插件工具/`](tool/Obsidian全局图谱插件工具/README.md)。验收对照见 [98_环境配置/图谱验收说明.md](98_环境配置/图谱验收说明.md)。
 
 ## Status
 

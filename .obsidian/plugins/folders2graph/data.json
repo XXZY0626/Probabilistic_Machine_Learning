@@ -5,9 +5,7 @@
   "showHeadingNodes": false,
   "headingNodeColor": "#f5a55c",
   "headingLinkAnchorMode": "heading-heading",
-  "hiddenNodes": {
-    "1_Theoretical_Basics/Linear_Algebra/notebooks/MIT_18.065 数据分析信号处理与机器学习中的矩阵方法/00_course_overview.md": true
-  },
+  "hiddenNodes": {},
   "weightNodesBySubtree": true,
   "folderFilterMode": "exclude",
   "folderFilterList": [

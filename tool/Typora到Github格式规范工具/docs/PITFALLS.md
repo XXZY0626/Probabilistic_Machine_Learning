@@ -231,14 +231,14 @@ LaTeX 结构校验（begin-end、left-right、花括号、禁用命令）0 问�
 |---|---|
 | 环境变量代理 `50201` | 失败（那是 WorkBuddy 内部代理，不通外网） |
 | 直连 GitHub | 超时失败 |
-| 本机 `7890` 端口 | **HTTP 200 成功**（Clash 在跑，GitHub 可达） |
+| 本机代理端口（示例） | **HTTP 200 成功**（本地代理在跑，GitHub 可达） |
 | `git config --global http.proxy` | **空** |
 
 结论：**Git 没走代理**，与权限无关。
 用户要求只对单个项目生效，于是用 `--local`（不是 `--global`）：
 ```bash
-git config --local http.proxy  http://127.0.0.1:7890
-git config --local https.proxy http://127.0.0.1:7890
+git config --local http.proxy  http://127.0.0.1:PORT
+git config --local https.proxy http://127.0.0.1:PORT
 git ls-remote origin HEAD   # 验证：返回 9b7292ae...  HEAD
 ```
 判别口诀：`403 Forbidden` / `Permission denied` 是权限；

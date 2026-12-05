@@ -18,7 +18,7 @@ description: 把 Typora 编写的 Markdown（尤其含数学公式、图片的�
 python scripts/md2github.py check  "<目标md绝对路径>"
 python scripts/md2github.py fix    "<目标md绝对路径>" --dry-run
 python scripts/md2github.py fix    "<目标md绝对路径>"
-python scripts/md2github.py verify "<目标md绝对路径>" --proxy http://127.0.0.1:7890
+python scripts/md2github.py verify "<目标md绝对路径>" --proxy http://127.0.0.1:PORT
 ```
 
 `check` 标 `MANUAL` 的项必须人工逐条处理（中文移出公式、嵌套列表改标题式、

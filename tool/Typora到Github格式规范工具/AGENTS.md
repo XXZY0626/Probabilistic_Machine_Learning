@@ -56,7 +56,7 @@ python scripts/md2github.py fix "<文件>"               # 确认后写入
 
 ### 步骤 6 · GitHub 官方渲染验收（必做）
 ```bash
-python scripts/md2github.py verify "<文件>" --proxy http://127.0.0.1:7890
+python scripts/md2github.py verify "<文件>" --proxy http://127.0.0.1:PORT
 ```
 不传 `--proxy` 时工具会自动读取仓库的 `git config --local https.proxy`。
 验收指标必须满足：
@@ -163,8 +163,8 @@ v1.0.0 的 `verify` 只数公式识别数量，会对此误报"通过"——这�
 
 代理配置（只对单个仓库生效，不污染全局）：
 ```bash
-git config --local http.proxy  http://127.0.0.1:7890
-git config --local https.proxy http://127.0.0.1:7890
+git config --local http.proxy  http://127.0.0.1:PORT
+git config --local https.proxy http://127.0.0.1:PORT
 git ls-remote origin HEAD   # 验证连通
 ```
 撤销：`git config --local --unset http.proxy` / `--unset https.proxy`

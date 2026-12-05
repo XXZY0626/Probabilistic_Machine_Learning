@@ -48,28 +48,28 @@ Typora 用自己的渲染器，比较宽容；GitHub 则是**先跑 Markdown 解
 依赖：Python 3.8+，**无第三方库**（`check` / `fix` 纯标准库；`verify` 用 `urllib`）。
 
 ```bash
-cd "F:\Product\DeepLearning\tool\Typora到Github格式规范工具"
+cd "<本工具目录>"
 
 # 1. 只读检查
-python scripts/md2github.py check "D:\notes\激活函数.md"
+python scripts/md2github.py check "<path/to/note.md>"
 
 # 2. 预览自动修复
-python scripts/md2github.py fix "D:\notes\激活函数.md" --dry-run
+python scripts/md2github.py fix "<path/to/note.md>" --dry-run
 
 # 3. 执行自动修复（原地覆盖，建议先备份）
-python scripts/md2github.py fix "D:\notes\激活函数.md"
+python scripts/md2github.py fix "<path/to/note.md>"
 
 # 4. 按 check 里列出的 MANUAL 项人工处理
 
 # 5. GitHub 官方渲染验收
-python scripts/md2github.py verify "D:\notes\激活函数.md" --proxy http://127.0.0.1:7890
+python scripts/md2github.py verify "<path/to/note.md>" --proxy http://127.0.0.1:PORT
 ```
 
 `verify` 不传 `--proxy` 时会自动读仓库的 `git config --local https.proxy`。
 国内网络若超时，先给该仓库配代理（只影响单个仓库）：
 
 ```bash
-git config --local https.proxy http://127.0.0.1:7890
+git config --local https.proxy http://127.0.0.1:PORT
 ```
 
 验收通过标准（**一票否决**）：**代码块误判 0、裸露公式源码 0、斜体误切 0、

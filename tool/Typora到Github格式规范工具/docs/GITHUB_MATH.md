@@ -120,7 +120,7 @@ GitHub 处理顺序：**Markdown 解析 → 识别 `$$` → 交给 MathJax**。
 ## 6. 验收方法
 
 ```bash
-python scripts/md2github.py verify "<file>" --proxy http://127.0.0.1:7890
+python scripts/md2github.py verify "<file>" --proxy http://127.0.0.1:PORT
 ```
 
 底层是 GitHub 官方 API：
@@ -172,7 +172,7 @@ Body: {"text": "<markdown>", "mode": "gfm"}
 
 代理（只对单个仓库生效）：
 ```bash
-git config --local http.proxy  http://127.0.0.1:7890
-git config --local https.proxy http://127.0.0.1:7890
+git config --local http.proxy  http://127.0.0.1:PORT
+git config --local https.proxy http://127.0.0.1:PORT
 git ls-remote origin HEAD
 ```
