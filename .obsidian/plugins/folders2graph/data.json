@@ -1,0 +1,51 @@
+{
+  "showFolderNodes": true,
+  "hideRootNode": false,
+  "nodeColor": "#2f7cf6",
+  "showHeadingNodes": false,
+  "headingNodeColor": "#f5a55c",
+  "headingLinkAnchorMode": "heading-heading",
+  "hiddenNodes": {
+    "概率机器学习导论.md": true
+  },
+  "weightNodesBySubtree": true,
+  "folderFilterMode": "exclude",
+  "folderFilterList": [
+    "00_MOC",
+    "90_附件",
+    "98_环境配置",
+    "99_模板",
+    "tool",
+    "1_Theoretical_Basics/Linear_Algebra/src",
+    "1_Theoretical_Basics/Linear_Algebra/assets",
+    "1_Theoretical_Basics/Linear_Algebra/references",
+    "1_Theoretical_Basics/Linear_Algebra/.local",
+    "1_Theoretical_Basics/Linear_Algebra/.venv",
+    "1_Theoretical_Basics/Linear_Algebra/.idea",
+    "1_Theoretical_Basics/Linear_Algebra/.git",
+    "1_Theoretical_Basics/Linear_Algebra/__pycache__"
+  ],
+  "folderFilterHideFiles": true,
+  "rootNodeColor": "#d64545",
+  "layerNodeColor": "#2f7cf6",
+  "subjectNodeColor": "#1a9e5c",
+  "smallNodeColor": "#f0a020",
+  "rootNodeLabel": "概率机器学习",
+  "pinnedDepths": [
+    0,
+    1,
+    2
+  ],
+  "radialLayout": true,
+  "radialLevels": [
+    0,
+    420,
+    240,
+    140,
+    100
+  ],
+  "hoverReveal": true,
+  "radialArcGap": 160,
+  "radialRingGap": 96,
+  "hoverRevealDelay": 120
+}

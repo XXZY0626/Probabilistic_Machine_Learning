@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图谱布局预览：layered.15 → layered.16</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; color: #24292f; background: #f6f8fa; }
+  header { padding: 14px 20px 8px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  header p { margin: 0; color: #57606a; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 8px 20px; background: #fff; border-bottom: 1px solid #d0d7de; position: sticky; top: 0; z-index: 2; }
+  .seg { display: inline-flex; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 5px 12px; cursor: pointer; font: inherit; color: #24292f; }
+  .seg button + button { border-left: 1px solid #d0d7de; }
+  .seg button.on { background: #0969da; color: #fff; }
+  label { color: #57606a; font-size: 13px; }
+  input[type=range] { vertical-align: middle; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 20px 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+  .panel h2 { font-size: 15px; margin: 0; padding: 8px 12px; border-bottom: 1px solid #d0d7de; display: flex; justify-content: space-between; align-items: baseline; }
+  .panel h2 small { font-weight: 400; color: #57606a; font-size: 12px; }
+  canvas { display: block; width: 100%; height: 560px; cursor: grab; background: #fff; }
+  .panel.now h2 { background: #ddf4ff; }
+  .notes { padding: 0 20px 30px; color: #57606a; font-size: 13px; max-width: 1100px; }
+  .notes li { margin: 2px 0; }
+  code { background: #eff2f5; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>全局图谱布局预览：layered.15（之前） → layered.16（现在）</h1>
+  <p>坐标由真实的插件代码算出（F:\Product\test 当前目录结构），再按 Obsidian 1.15.1 的画法近似渲染。两边的缩放和视野完全同步，便于对比。拖动可平移。</p>
+</header>
+<div class="bar">
+  <div class="seg" id="sc"></div>
+  <label>缩放 <input type="range" id="zoom" min="0.15" max="1.2" step="0.01" value="0.55"> <span id="zoomv"></span></label>
+  <button id="fit">适应窗口</button>
+  <button id="focus20">看 20_机器学习</button>
+  <button id="focus30">看 30_深度学习</button>
+  <label><input type="checkbox" id="labels" checked> 显示标签（按 Obsidian 的淡出公式）</label>
+</div>
+<main>
+  <section class="panel"><h2>之前 · layered.15 <small id="infoB"></small></h2><canvas id="cB"></canvas></section>
+  <section class="panel now"><h2>现在 · layered.16 <small id="infoA"></small></h2><canvas id="cA"></canvas></section>
+</main>
+<ol class="notes">
+  <li><b>固定地址</b>：每个节点的位置按「全量节点」计算（含被折叠的笔记）。展开、收起、悬停显示关联笔记，都只是让节点出现或消失，已经在界面上的节点不动，缩放也不变。</li>
+  <li><b>扇区</b>：大节点按名称顺时针排列（10 在上、20 在右、30 在下、40 在左），扇区宽度按后代数量的平方根分配，相邻扇区不串区。</li>
+  <li><b>分带</b>：每个扇区里中节点先排，笔记从中节点用过的最后一圈的下一圈开始，不再和别的中节点穿插在同一半径上。</li>
+  <li><b>错位</b>：每一圈的角度由动态规划挑选，保证与里面一圈、同圈相邻扇区的节点至少错开四分之一个间隔，标签框互不相撞；不再出现两圈节点落在同一条射线上。</li>
+  <li><b>悬停</b>：停留 120 毫秒才触发，快速扫过不刷新；显示期间不改缩放；鼠标离开立即恢复，不再有 8 秒后突然收起的跳动。</li>
+</ol>
+<script>
+const DATA = /*__DATA__*/;
+const scEl = document.getElementById('sc'), zoomEl = document.getElementById('zoom'), zoomV = document.getElementById('zoomv');
+const cB = document.getElementById('cB'), cA = document.getElementById('cA');
+const W = 1400, H = 1000;
+let scKey = 'current', scale = parseFloat(zoomEl.value), cx = 0, cy = 0;
+
+function fit() {
+  const sc = DATA.scenarios.find(s => s.key === scKey);
+  const mr = Math.max(sc.before.maxR, sc.after.maxR, 1);
+  scale = Math.min(1.2, Math.max(0.15, Math.min(W, H) * 0.42 / mr));
+  cx = 0; cy = 0; zoomEl.value = scale.toFixed(2); draw();
+}
+function focus(name) {
+  const sc = DATA.scenarios.find(s => s.key === scKey);
+  const n = sc.after.nodes.find(x => x.label === name) || sc.before.nodes.find(x => x.label === name);
+  if (!n) return;
+  cx = n.x * 0.75; cy = n.y * 0.75 + 150; draw();
+}
+function buildSc() {
+  scEl.innerHTML = '';
+  DATA.scenarios.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = s.name; b.className = s.key === scKey ? 'on' : '';
+    b.onclick = () => { scKey = s.key; buildSc(); fit(); };
+    scEl.appendChild(b);
+  });
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function hex(c) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+
+/* 按 Obsidian 1.15.1 的 GraphNode.render 近似：节点半径 = size × √(1/缩放)，标签在节点正下方居中 */
+function drawOne(canvas, L) {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) { canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr); }
+  const g = canvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, cssW, cssH);
+  const k = Math.min(cssW / W, cssH / H) * scale;      /* 预览窗口比 Obsidian 画布小，按比例换算 */
+  const f = Math.sqrt(1 / scale);
+  const px = x => cssW / 2 + (x - cx) * k, py = y => cssH / 2 + (y - cy) * k;
+  const textAlpha = clamp(Math.log2(scale) + 1.5, 0, 1);
+  const lineAlpha = 0.22 * clamp((scale - 0.3) * 2, 0, 1) + 0.08;
+  const by = {}; L.nodes.forEach(n => { by[n.id] = n; });
+  g.lineWidth = 1;
+  g.strokeStyle = 'rgba(120,120,120,' + lineAlpha + ')';
+  g.beginPath();
+  L.links.forEach(([a, b]) => { const p = by[a], q = by[b]; if (!p || !q) return; g.moveTo(px(p.x), py(p.y)); g.lineTo(px(q.x), py(q.y)); });
+  g.stroke();
+  const labelOn = document.getElementById('labels').checked;
+  const sorted = L.nodes.slice().sort((p, q) => p.depth - q.depth);
+  sorted.forEach(n => {
+    const size = 1.2 * Math.max(8, Math.min(Math.sqrt(n.weight + 1) * 3, 30));
+    const r = size * f * k / scale;        /* Obsidian：半径 = size × f 个屏幕像素，这里再乘预览换算比例 */
+    const x = px(n.x), y = py(n.y);
+    if (x < -80 || y < -80 || x > cssW + 80 || y > cssH + 80) return;
+    const c = hex(n.color);
+    g.fillStyle = 'rgb(' + c.join(',') + ')';
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    if (labelOn && textAlpha > 0.01) {
+      const fs = (14 + size / 4) * f * k / scale;
+      g.font = fs.toFixed(1) + 'px "Segoe UI", "Microsoft YaHei", system-ui, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillStyle = 'rgba(92,96,102,' + (textAlpha * (n.dir ? 1 : 0.9)).toFixed(3) + ')';
+      g.fillText(n.label, x, y + (size + 5) * f * k / scale);
+    }
+  });
+}
+function draw() {
+  const sc = DATA.scenarios.find(s => s.key === scKey);
+  drawOne(cB, sc.before); drawOne(cA, sc.after);
+  zoomV.textContent = scale.toFixed(2) + '（标签透明度 ' + clamp(Math.log2(scale) + 1.5, 0, 1).toFixed(2) + '）';
+  document.getElementById('infoB').textContent = sc.before.count + ' 个节点，最大半径 ' + sc.before.maxR.toFixed(0);
+  document.getElementById('infoA').textContent = sc.after.count + ' 个节点，最大半径 ' + sc.after.maxR.toFixed(0);
+}
+let drag = null;
+[cB, cA].forEach(c => {
+  c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx, cy }; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
+  c.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const k = Math.min(c.clientWidth / W, c.clientHeight / H) * scale;
+    cx = drag.cx - (e.clientX - drag.x) / k; cy = drag.cy - (e.clientY - drag.y) / k; draw();
+  });
+  c.addEventListener('pointerup', () => { drag = null; c.style.cursor = 'grab'; });
+});
+zoomEl.oninput = () => { scale = parseFloat(zoomEl.value); draw(); };
+document.getElementById('fit').onclick = fit;
+document.getElementById('focus20').onclick = () => { scale = 0.75; zoomEl.value = scale; focus('20_机器学习'); };
+document.getElementById('focus30').onclick = () => { scale = 0.75; zoomEl.value = scale; focus('30_深度学习'); };
+document.getElementById('labels').onchange = draw;
+window.addEventListener('resize', draw);
+buildSc(); fit();
+/* 地址栏参数：#sc=expanded&zoom=0.7&x=0&y=0 或 #sc=current&focus=20_机器学习 （截图/分享用） */
+(() => {
+  const q = {}; (location.hash || '').replace(/^#/, '').split('&').forEach(kv => { const p = kv.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); });
+  if (q.sc) { scKey = q.sc; buildSc(); fit(); }
+  if (q.focus) { scale = parseFloat(q.zoom || '0.75'); zoomEl.value = scale; focus(q.focus); }
+  else if (q.zoom) { scale = parseFloat(q.zoom); zoomEl.value = scale; if (q.x) cx = parseFloat(q.x); if (q.y) cy = parseFloat(q.y); draw(); }
+})();
+</script>
+</body>
+</html>

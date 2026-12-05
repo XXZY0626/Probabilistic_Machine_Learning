@@ -1,0 +1,47 @@
+# ============================================================
+# Obsidian 个人状态：不进仓库（每人不同，进了会互相覆盖）
+# ============================================================
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+*.workbench
+
+# ============================================================
+# 以下 Obsidian 配置必须提交，别人 clone 后才能开箱即用：
+#   .obsidian/app.json / appearance.json / community-plugins.json
+#   .obsidian/core-plugins.json / graph.json / hotkeys.json
+#   .obsidian/templates.json / types.json
+#   .obsidian/plugins/*/main.js / manifest.json / styles.css
+#   .obsidian/plugins/folders2graph/data.json
+# 注意：不要在这里加入 .obsidian/plugins/ 或 .obsidian/ 的忽略规则，
+#       否则补丁插件无法随仓库分发（详见 98_环境配置/README.md）。
+# ============================================================
+
+# 系统生成文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python / Jupyter（tool/ 与 notebooks/ 下可能产生）
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# 本机资料与虚拟环境：任何位置都不要进仓库
+# （Linear_Algebra/.local/ 放作业、大图、数据集、讲义等本机文件）
+.local/
+.venv/
+venv/
+*.egg-info/
+
+# 大体积二进制（若确需入库，用 Git LFS 并单独在 .gitattributes 声明）
+*.pdf
+*.zip
+*.tar.gz
+*.mp4
+*.mov
+
+# 说明：1_Theoretical_Basics/Linear_Algebra 是独立 git 仓库，
+# 有自己的 .gitignore 和远端；上面这些规则是顶层兜底，
+# 即使它的 .git 被移除，本机资料也不会被误提交。

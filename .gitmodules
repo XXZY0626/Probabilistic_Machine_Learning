@@ -1,0 +1,4 @@
+[submodule "1_Theoretical_Basics/Linear_Algebra"]
+	path = 1_Theoretical_Basics/Linear_Algebra
+	url = https://github.com/XXZY0626/Linear_Algebra.git
+	branch = main
