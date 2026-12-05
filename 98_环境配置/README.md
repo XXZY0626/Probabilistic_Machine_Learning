@@ -11,8 +11,8 @@
 1. **安装 Obsidian 1.15.1 或更高**（Breadcrumbs 要求 ≥ 1.14.0）。
 2. **clone 本仓库**：
    ```bash
-   git clone https://github.com/XXZY0626/probabilistic-machine-learning.git
-   cd probabilistic-machine-learning
+   git clone https://github.com/XXZY0626/Probabilistic_Machine_Learning.git
+   cd Probabilistic_Machine_Learning
    ```
    若 `1_Theoretical_Basics/Linear_Algebra` 是 submodule，再执行 `git submodule update --init --recursive`（见第九节）。
 3. 用 Obsidian「打开本地仓库文件夹」选中仓库根目录。
@@ -183,27 +183,34 @@ python 98_环境配置/check_secrets.py
 
 ## 九、GitHub 组织协作配置
 
-本仓库计划推送到组织 **`XXZY0626`**：https://github.com/orgs/XXZY0626/repositories
+本仓库托管在 GitHub 组织 **`XXZY0626`**：https://github.com/orgs/XXZY0626/repositories
 
 ### 9.1 仓库与账号事实（已核对）
 
 | 项目 | 值 |
 | --- | --- |
 | 组织 | `XXZY0626`（https://github.com/XXZY0626） |
-| 拟用仓库名 | `probabilistic-machine-learning`（已查询，当前未占用） |
-| 克隆地址 | `https://github.com/XXZY0626/probabilistic-machine-learning.git` |
+| 当前仓库名 | `Probabilistic_Machine_Learning`（曾用名 `probabilistic-machine-learning`） |
+| 克隆地址 | `https://github.com/XXZY0626/Probabilistic_Machine_Learning.git` |
 | 默认分支 | `main`（与该组织其他仓库一致） |
 | 认证方式 | HTTPS + GitHub CLI 凭据；协作者用自己的账号登录即可 |
 | 传输协议 | HTTPS，凭据由 `gh auth git-credential` 提供 |
 
 > 组织下现已有 `Linear_Algebra`、`Demystifying-Large-Models-From-Math-Foundations-to-Core-Algorithms`（均为 public，MIT）、`demo-repository`（private）。本仓库建议同样用 MIT 并采用中文描述，与组织现有风格一致。
 
+> **仓库改名记录**：该仓库最初以 `probabilistic-machine-learning` 创建，之后在 GitHub 端重命名为 `Probabilistic_Machine_Learning`。旧地址 `https://github.com/XXZY0626/probabilistic-machine-learning.git` 由 GitHub 自动重定向，仍可 clone / push；但**文档、命令与 clone 生成的目录名一律以新名为准**。维护者本机若仍指向旧地址，执行一次即可同步：
+> ```bash
+> git remote set-url origin https://github.com/XXZY0626/Probabilistic_Machine_Learning.git
+> ```
+
 ### 9.2 首次推送（维护者）
+
+> 以下为首次建库时的命令记录，远端仓库已创建，新协作者无需重复执行；日常 clone 后直接提交即可（见 9.3 / 9.4）。
 
 ```bash
 cd F:/Product/Probabilistic_Machine_Learning
 git init -b main
-git remote add origin https://github.com/XXZY0626/probabilistic-machine-learning.git
+git remote add origin https://github.com/XXZY0626/Probabilistic_Machine_Learning.git
 git add .
 git commit -m "chore: 初始化仓库与 Obsidian 阅读配置"
 git push -u origin main
@@ -212,15 +219,15 @@ git push -u origin main
 远端仓库可先用 `gh` 建好（组织内建库需要对应权限）：
 
 ```bash
-gh repo create XXZY0626/probabilistic-machine-learning --public \
+gh repo create XXZY0626/Probabilistic_Machine_Learning --public \
   --description "基于 Kevin Murphy《Probabilistic Machine Learning》的知识库" --confirm
 ```
 
 ### 9.3 协作者克隆
 
 ```bash
-git clone https://github.com/XXZY0626/probabilistic-machine-learning.git
-cd probabilistic-machine-learning
+git clone https://github.com/XXZY0626/Probabilistic_Machine_Learning.git
+cd Probabilistic_Machine_Learning
 # 用 Obsidian「打开本地仓库文件夹」选中此目录，点“信任仓库作者并启用插件”
 ```
 
@@ -236,7 +243,7 @@ cd probabilistic-machine-learning
 
 `1_Theoretical_Basics/Linear_Algebra/` 是一个**独立仓库**，远端 `https://github.com/XXZY0626/Linear_Algebra.git`，与本仓库构成"主项目串联 + 单知识点项目独立查阅"的关系：
 
-- **主项目** `probabilistic-machine-learning`：负责知识点之间的串联、全局图谱、阅读配置。
+- **主项目** `Probabilistic_Machine_Learning`：负责知识点之间的串联、全局图谱、阅读配置。
 - **子项目** `Linear_Algebra`：线性代数这一块的详细内容（notebook、代码、资源），独立维护、方便单独查阅。
 
 两者**统一更新**：在 `Linear_Algebra` 仓库里提交内容后，回到本仓库更新 submodule 指针即可。

@@ -3,7 +3,7 @@
 本项目托管在 GitHub 组织 `XXZY0626` 下，仓库地址：
 
 ```
-https://github.com/XXZY0626/probabilistic-machine-learning
+https://github.com/XXZY0626/Probabilistic_Machine_Learning
 ```
 
 内容基底为 Kevin P. Murphy《Probabilistic Machine Learning》。这是一个多人维护的 Obsidian 知识库，下面是必须遵守的几条约定。
@@ -20,8 +20,8 @@ https://github.com/XXZY0626/probabilistic-machine-learning
 ## 2. 克隆与推送
 
 ```bash
-git clone https://github.com/XXZY0626/probabilistic-machine-learning.git
-cd probabilistic-machine-learning
+git clone https://github.com/XXZY0626/Probabilistic_Machine_Learning.git
+cd Probabilistic_Machine_Learning
 ```
 
 组织内通常使用 HTTPS + GitHub CLI 凭据；若你本机走代理，请自行配置，代理设置不要提交进仓库。
