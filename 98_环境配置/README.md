@@ -241,12 +241,14 @@ cd probabilistic-machine-learning
 
 两者**统一更新**：在 `Linear_Algebra` 仓库里提交内容后，回到本仓库更新 submodule 指针即可。
 
-**本地还有第三个位置**：维护者在本机另外保留了一份独立副本 `F://Product//Knowledge_Point//Linear_Algebra`，作为**本地备份 + 单独查阅线性代数内部知识**的项目；它和本仓库的 submodule 来自同一个上游仓库，内容一致、但**阅读配置和图谱用途不同**：
+**内容相同的两个位置**：同一份 `Linear_Algebra` 内容在本仓库是 submodule，维护者本机另有一份独立副本（本地备份，单独查阅线性代数内部知识）。两处来自同一上游仓库，**笔记内容一致，但阅读配置和图谱用途不同**：
 
 | 位置 | 根节点 | 用途 |
 | --- | --- | --- |
-| `F://Product//Knowledge_Point//Linear_Algebra` | 线性代数知识库 | 小项目，专注线性代数内部讲解，图谱只反映这一块 |
+| 独立副本（本地） | 线性代数知识库 | 小项目，专注线性代数内部讲解，图谱只反映这一块 |
 | 本仓库 submodule | （属于概率机器学习大图） | 线性代数作为一个知识点，与概率、统计、优化、ML 模型串联 |
+
+**注意**：两处的本地 `.obsidian/` 配置都**不入库**，各管各的，不影响对方。
 
 两处的 `.obsidian` 配置**互不影响**：Obsidian 只读"打开的仓库根目录"下的 `.obsidian`，submodule 目录里的配置不会被主项目读取；而且上游仓库已把 `.obsidian/` 加进 `.gitignore`，备份副本的配置不会提交、也不会通过 submodule 传过来。**内容走 git 统一更新，阅读配置各管各的。**
 
@@ -268,6 +270,16 @@ git commit -m "chore: 更新 Linear_Algebra 子模块"
 ```
 
 **图谱注意**：`Linear_Algebra` 是绿色中节点；其 `notebooks/` 下两门课程的 `.md` 知识点会显示在图谱里，`.ipynb`、图片、讲义是附件不显示（见 [知识库组织规范](知识库组织规范.md)）。
+
+**进入子模块后看哪份说明**（三类内容已分开，不要混）：
+
+| 文件 | 讲什么 |
+| --- | --- |
+| `Linear_Algebra/README.md` | 项目介绍：定位、目录框架含义、Obsidian / 插件使用、Jupyter 启动、许可 |
+| `Linear_Algebra/notebooks/README.md` | 课程指南：两门 MIT 课的视频链接、作业源文件位置、课程内容、学习一个知识点的步骤 |
+| `Linear_Algebra/notebooks/线性代数知识地图.md` | 知识点目录：知识点清单与跳转（md 用双链、ipynb 用相对链接），方便查询 |
+
+这三份都随 submodule 从上游仓库同步，**不要在本仓库里单独改**——要改就在 `XXZY0626/Linear_Algebra` 仓库改，再回本仓库更新指针。
 
 ---
 
