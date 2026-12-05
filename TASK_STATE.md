@@ -21,11 +21,11 @@
 
 ## 待办
 
-- [ ] （可选）禁用/启用插件或重启 Obsidian，目视确认 `.23` 效果
+- [ ] 重载 Obsidian：确认 `Linear_Algebra` 下不再出现 `tool` / `Obsidian全局图谱插件工具`（submodule 内 `tool/` 源码仍保留）
 - [ ] 知识点变多产生布局冲突时，再开 `.24+` 布局批次
-- [ ] （可选）推送本仓文档 / 插件 `.23` 与 submodule 指针更新
 
 ## 最后更新
 
 - 2026-12-05：冻结 `.23`；KP 说明与 AGENTS 分批规则已落。
 - 2026-12-05：`Knowledge_Point/Linear_Algebra` 块内补丁 **`1.2.0+block.1`** 已在块仓落地（与本仓 `layered.23` 分治）。
+- 2026-12-05：修复全局图误显示 submodule `Linear_Algebra/tool`——`data.json` 增加 `folderFilterList` 全路径排除。

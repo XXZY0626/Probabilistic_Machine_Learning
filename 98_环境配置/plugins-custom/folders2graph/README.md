@@ -71,7 +71,7 @@
 说明：
 
 - **不要**把需要「藏夹显子」的路径放进 `folderFilterList`（exclude）：整夹排除会连子文件一起消失。
-- `folderFilterList` 仍用于真正不要出现的工程夹：`tool`、`98_环境配置`、`src`、`assets`、`references`、`.venv` 等。
+- `folderFilterList` 仍用于真正不要出现的工程夹：根级 `tool`、`98_环境配置`，以及 submodule 内 `1_Theoretical_Basics/Linear_Algebra/tool`（块内密网补丁源码）、`src`/`assets`/`references`、`.venv` 等。根级 `tool` **不会**自动排除块内同名路径，须单独写全路径。
 - 个别路径仍可用 `hiddenNodes` 兜底（本仓库：根导论 `概率机器学习导论.md`）。
 - 讲解框架与显隐口径见仓库 [`98_环境配置/知识库组织规范.md`](../../98_环境配置/知识库组织规范.md)。
 
