@@ -241,6 +241,15 @@ cd probabilistic-machine-learning
 
 两者**统一更新**：在 `Linear_Algebra` 仓库里提交内容后，回到本仓库更新 submodule 指针即可。
 
+**本地还有第三个位置**：维护者在本机另外保留了一份独立副本 `F://Product//Knowledge_Point//Linear_Algebra`，作为**本地备份 + 单独查阅线性代数内部知识**的项目；它和本仓库的 submodule 来自同一个上游仓库，内容一致、但**阅读配置和图谱用途不同**：
+
+| 位置 | 根节点 | 用途 |
+| --- | --- | --- |
+| `F://Product//Knowledge_Point//Linear_Algebra` | 线性代数知识库 | 小项目，专注线性代数内部讲解，图谱只反映这一块 |
+| 本仓库 submodule | （属于概率机器学习大图） | 线性代数作为一个知识点，与概率、统计、优化、ML 模型串联 |
+
+两处的 `.obsidian` 配置**互不影响**：Obsidian 只读"打开的仓库根目录"下的 `.obsidian`，submodule 目录里的配置不会被主项目读取；而且上游仓库已把 `.obsidian/` 加进 `.gitignore`，备份副本的配置不会提交、也不会通过 submodule 传过来。**内容走 git 统一更新，阅读配置各管各的。**
+
 **做法（已完成）**：本仓库用 `.gitmodules` 把它注册为 submodule，gitlink 指向 `Linear_Algebra` 的某个 commit。
 
 协作者 clone 后要拉取子模块内容（见第一节第 2 步）：
