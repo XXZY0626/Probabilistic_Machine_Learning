@@ -29,3 +29,5 @@
 - 2026-12-05：冻结 `.23`；KP 说明与 AGENTS 分批规则已落。
 - 2026-12-05：`Knowledge_Point/Linear_Algebra` 块内补丁 **`1.2.0+block.1`** 已在块仓落地（与本仓 `layered.23` 分治）。
 - 2026-12-05：修复全局图误显示 submodule `Linear_Algebra/tool`——`data.json` 增加 `folderFilterList` 全路径排除。
+- 2026-12-05：双项目同异说明完善——根 `README.md`、块仓高星 README、`Knowledge_Point/说明.md`（本地）。
+- 2026-12-05：补齐仓库根 `README.md`（GitHub 主页）；对齐「内容同源 / 关联图谱插件分治」口径与 `98` 文档。

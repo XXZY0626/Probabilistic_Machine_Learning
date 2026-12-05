@@ -246,25 +246,25 @@ cd Probabilistic_Machine_Learning
 
 ### 9.5 `Linear_Algebra` 已作为 submodule 接入（已确定方案）
 
-`1_Theoretical_Basics/Linear_Algebra/` 是一个**独立仓库**，远端 `https://github.com/XXZY0626/Linear_Algebra.git`，与本仓库构成「主项目跨块串联 + 块项目内部详解」的关系：
+`1_Theoretical_Basics/Linear_Algebra/` 远端为 `https://github.com/XXZY0626/Linear_Algebra.git`。总览见仓库根 [README.md](../README.md)「Architecture」；维护者本地多块容器说明见工作区 `Knowledge_Point/说明.md`（**不上传**）。
 
-- **主项目** `Probabilistic_Machine_Learning`：理解深度学习发展路径；关注**不同块知识点之间的关联**；**全局图谱宜疏**（卷→主题→课夹骨架），阅读配置在本仓库 `.obsidian/`。
-- **块项目** `Linear_Algebra`（组织独立仓）：线性代数**块内** notebook / md / 代码 / 资源；课内关联可以更密；可自管块内图谱补丁（与主项目补丁分治）。
+**相同（同源）**：`notebooks` 正文与 ipynb、`src`/`assets`/`references`、目录骨架、块仓公众 README、块内 `tool/` 补丁**源码**（会随 submodule 出现在本路径下）。
 
-两者**统一更新**：在 `Linear_Algebra` 仓库里提交内容后，回到本仓库更新 submodule 指针即可。
+**不同（分治）**：
 
-**内容相同的两个位置**：同一份 `Linear_Algebra` 内容在本仓库是 submodule，维护者本机另有一份独立副本（工作区 `Knowledge_Point/Linear_Algebra`）。两处来自同一上游，**笔记内容一致，阅读配置与图谱用途不同**：
-
-| 位置 | 根节点 | 用途 |
+| 维度 | 块仓 / Knowledge_Point 副本 | 本仓库（打开 PML 根） |
 | --- | --- | --- |
-| `Knowledge_Point/Linear_Algebra`（本地工作区副本） | 线性代数知识库 | 块内详解；图谱可更密；插件可块内自管（`1.2.0+block.1`） |
-| 本仓库 submodule | （属于概率机器学习大图） | 作为一块基础主题，与概率、统计、优化、ML 等**跨块串联** |
+| 目标 | 块内讲透，关联宜密 | 跨块路径，图谱宜疏 |
+| 图谱补丁 | `block.*`（块内 `tool/`） | `layered.*`（本仓根 `tool/`） |
+| Obsidian | 打开块目录；块侧 `.obsidian` **不入库** | 打开本仓根；本仓 `.obsidian` 分发 |
+| `Linear_Algebra/tool` | 块密网源码 | **必须**用 `folderFilterList` 排除全路径，勿进全局图 |
 
-维护者本地总览（多块容器、未来新块、插件分治、**不上传**）：工作区 `Knowledge_Point/说明.md`。
+| 检出位置 | 用途 |
+| --- | --- |
+| 工作区 `Knowledge_Point/Linear_Algebra` | 独立 vault，密网阅读 |
+| 本仓库 submodule | 挂在大地图上的同一内容树 |
 
-**注意**：两处的本地 `.obsidian/` 配置都**不入库**，各管各的，不影响对方。
-
-两处的 `.obsidian` 配置**互不影响**：Obsidian 只读"打开的仓库根目录"下的 `.obsidian`，submodule 目录里的配置不会被主项目读取；而且上游仓库已把 `.obsidian/` 加进 `.gitignore`，备份副本的配置不会提交、也不会通过 submodule 传过来。**内容走 git 统一更新，阅读配置各管各的。**
+Obsidian **只读当前打开仓库根**下的 `.obsidian`；submodule 内配置不会被主仓读取。内容只在块仓维护，本仓更新 submodule 指针。
 
 **做法（已完成）**：本仓库用 `.gitmodules` 把它注册为 submodule，gitlink 指向 `Linear_Algebra` 的某个 commit。
 
